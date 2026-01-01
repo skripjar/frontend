@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import axios from "axios";
 import { cookies } from "next/headers";
 
-const API_BASE = "http://localhost:5100/api/v1"
-; // hapus slash terakhir jika ada
-
+ 
 // ======================================================
 // GET USER BY ID
 // ======================================================
@@ -40,7 +38,7 @@ const id = params.id;
       return NextResponse.json({ message: "companyId tidak ditemukan di token" }, { status: 400 });
     }
 
-    const url = `${API_BASE}/admin/${id}/${companyId}`;
+    const url = `${process.env.API}/admin/${id}/${companyId}`;
     const response = await axios.get(url, { headers: { Authorization: `Bearer ${token}` } });
 
     return NextResponse.json({ status: "success", data: response.data }, { status: 200 });
@@ -88,7 +86,7 @@ const id = params.id;
       return NextResponse.json({ message: "Field firstName, roleId, departmentId wajib diisi" }, { status: 400 });
     }
 
-    const url = `${API_BASE}/admin/${id}/${companyId}`;
+    const url = `${process.env.API}/admin/${id}/${companyId}`;
     const response = await axios.put(url, body, { headers: { Authorization: `Bearer ${token}` } });
 
     return NextResponse.json({ status: "success", data: response.data }, { status: 200 });
@@ -130,7 +128,7 @@ const id = params.id;
     const companyId = payload.companyId || payload.company_id;
     if (!companyId) return NextResponse.json({ message: "companyId tidak ditemukan" }, { status: 400 });
 
-    const url = `${API_BASE}/admin/${id}/${companyId}`;
+    const url = `${process.env.API}/admin/${id}/${companyId}`;
     const response = await axios.delete(url, { headers: { Authorization: `Bearer ${token}` } });
 
     return NextResponse.json({ status: "success", data: response.data }, { status: 200 });

@@ -11,6 +11,7 @@ export default function SignInForm() {
   const router = useRouter();
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,82 +49,104 @@ export default function SignInForm() {
   };
 
   return (
-    <div className="auth-main-content bg-white dark:bg-[#0a0e19] py-[60px] md:py-[80px] lg:py-[135px]">
-      <div className="mx-auto px-[12.5px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1255px]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[25px] items-center">
-          <div className="order-2 lg:order-1 rounded-[25px]">
-            <Image
-              src="/images/sign-in.jpg"
-              alt="sign-in-image"
-              className="rounded-[25px]"
-              width={646}
-              height={804}
-            />
-          </div>
-
-          <div className="order-1 lg:order-2 xl:pl-[90px] 2xl:pl-[120px]">
-            <h1>HelloKPI</h1>
-            <div className="my-[17px] md:my-[25px]">
-              <h1 className="font-semibold text-2xl mb-2">
-                Welcome back to Hello KPI Dashboard Pelanggan!
+    <div className="auth-main-content flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12 dark:bg-[#0a0e19] md:px-8">
+      <div className="w-full max-w-5xl rounded-[28px] border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 ring-1 ring-black/5 dark:border-[#1f2a44] dark:bg-[#0f172a] dark:ring-white/5">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="order-2 border-t border-slate-100 bg-gradient-to-br from-white via-white to-slate-50 px-6 py-8 dark:border-[#1f2a44] dark:from-[#0f172a] dark:via-[#0f172a] dark:to-[#111b2f] lg:order-1 lg:border-r lg:border-t-0 lg:px-10 lg:py-12">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-700 ring-1 ring-primary-100 dark:bg-[#132037] dark:text-primary-100 dark:ring-primary-500/20">
+              <span className="h-2 w-2 rounded-full bg-primary-500" />
+              Masuk ke HelloKPI
+            </div>
+            <div className="mt-4 space-y-2">
+              <h1 className="text-3xl font-semibold text-slate-900 dark:text-white">
+                Selamat datang kembali
               </h1>
-              
+              <p className="text-base text-slate-600 dark:text-slate-300">
+                Akses dashboard pelanggan dan lanjutkan pekerjaan Anda.
+              </p>
             </div>
 
-            <form onSubmit={handleSubmit}>
-              <div className="mb-[15px]">
-                <label className="block mb-2 text-black dark:text-white font-medium">
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">
                   Email
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   name="email"
                   value={form.email}
                   onChange={handleChange}
                   placeholder="example@hellokpi.my.id"
-                  className="h-[55px] rounded-md border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0c1427] px-4 w-full text-black dark:text-white outline-none focus:border-primary-500"
+                  autoComplete="email"
+                  disabled={loading}
+                  className="h-[54px] w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100 disabled:cursor-not-allowed disabled:bg-slate-50 dark:border-[#172036] dark:bg-[#0c1427] dark:text-white dark:focus:border-primary-400 dark:focus:ring-primary-500/20"
                 />
               </div>
 
-              <div className="mb-[15px] relative">
-                <label className="block mb-2 text-black dark:text-white font-medium">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  name="password"
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Type password"
-                  className="h-[55px] rounded-md border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0c1427] px-4 w-full text-black dark:text-white outline-none focus:border-primary-500"
-                />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <span>Password</span>
+                  <Link
+                    href="/authentication/forgot-password"
+                    className="text-primary-600 transition hover:text-primary-500 dark:text-primary-200"
+                  >
+                    Lupa password?
+                  </Link>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    placeholder="Masukkan password"
+                    autoComplete="current-password"
+                    disabled={loading}
+                    className="h-[54px] w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-base text-slate-900 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100 disabled:cursor-not-allowed disabled:bg-slate-50 dark:border-[#172036] dark:bg-[#0c1427] dark:text-white dark:focus:border-primary-400 dark:focus:ring-primary-500/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-3 flex items-center text-sm font-semibold text-slate-500 transition hover:text-primary-600 dark:text-slate-300 dark:hover:text-primary-200"
+                    aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                  >
+                    {showPassword ? "Sembunyikan" : "Lihat"}
+                  </button>
+                </div>
               </div>
-
-              <Link
-                href="/authentication/forgot-password"
-                className="inline-block text-primary-500 font-semibold hover:underline"
-              >
-                Lupa Password?
-              </Link>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-5 py-3 rounded-md text-white bg-primary-500 hover:bg-primary-400 transition-all font-medium"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-[14px] text-base font-semibold text-white shadow-lg shadow-primary-500/30 transition hover:-translate-y-[1px] hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-200 disabled:translate-y-0 disabled:bg-primary-400/70"
               >
-                {loading ? "Processing..." : "Sign In"}
+                {loading ? "Memproses..." : "Masuk"}
               </button>
             </form>
 
-            <p className="mt-5">
+            <p className="mt-6 text-sm text-slate-600 dark:text-slate-300">
               Belum punya akun?{" "}
               <Link
                 href="/authentication/sign-up"
-                className="text-primary-500 font-semibold hover:underline"
+                className="font-semibold text-primary-600 transition hover:text-primary-500 dark:text-primary-200"
               >
                 Registrasi
               </Link>
             </p>
+          </div>
+
+          <div className="order-1 hidden overflow-hidden bg-slate-100 lg:block">
+            <div className="relative h-full min-h-[520px] w-full">
+              <Image
+                src="/images/sign-in.jpg"
+                alt="sign-in-image"
+                className="h-full w-full object-cover"
+                width={646}
+                height={804}
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-primary-600/20 via-primary-600/10 to-transparent" />
+            </div>
           </div>
         </div>
       </div>

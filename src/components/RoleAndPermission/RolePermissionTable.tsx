@@ -25,6 +25,9 @@ const RolePermissionTable: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [denied, setDenied] = useState(false);
 
+  const normalizeId = (val: any) =>
+    val === undefined || val === null ? "" : String(val).toLowerCase().trim();
+
   // Fetch roles on mount
   useEffect(() => {
     const fetchRoles = async () => {
@@ -33,9 +36,15 @@ const RolePermissionTable: React.FC = () => {
         const data: Role[] = Array.isArray(res.data)
           ? res.data
           : res.data.data || res.data.roles || [];
-        if (data.length > 0) {
-          setRoles(data);
-          setActiveTab(data[0].id);
+
+        // Exclude HR_ADMIN from UI
+        const filtered = (data || []).filter((r) => r.name !== "HR_ADMIN");
+
+        if (filtered.length > 0) {
+          setRoles(filtered);
+          setActiveTab(filtered[0].id);
+        } else {
+          setRoles([]);
         }
       } catch (error) {
         console.error("Failed to fetch roles:", error);
@@ -73,42 +82,56 @@ const RolePermissionTable: React.FC = () => {
     loadAccessAndPermissions();
   }, []);
 
+  const fetchRolePermissions = async (roleId: string) => {
+    try {
+      const res = await axios.get(
+        `/api/role-permission/roles/${roleId}/permissions`
+      );
+      const permissionData = res.data || [];
+      
+      console.log("API Response permissionData:", permissionData);
+
+      // Handle both: array of strings ["GET_ABSENSI", ...] or array of objects [{permissionId: ...}, ...]
+      const assignedPermissions = (Array.isArray(permissionData) ? permissionData : [])
+        .map((p: any) => {
+          // If it's a string (permission name), use it directly
+          if (typeof p === "string") return normalizeId(p);
+          // If it's an object, try to get id or name
+          return normalizeId(p?.permissionId || p?.permission_id || p?.id || p?.name);
+        })
+        .filter(Boolean);
+
+      console.log("Assigned Permissions (normalized):", assignedPermissions);
+
+      const map: Record<string, "yes" | "no"> = {};
+      permissions.forEach((perm) => {
+        const permIdNormalized = normalizeId(perm.id);
+        const permNameNormalized = normalizeId(perm.name);
+        
+        // Check if either the ID or the name matches the assigned permissions
+        const isAssigned = 
+          assignedPermissions.includes(permIdNormalized) ||
+          assignedPermissions.includes(permNameNormalized);
+        
+        map[perm.id] = isAssigned ? "yes" : "no";
+      });
+
+      setRolePermissions((prev) => ({
+        ...prev,
+        [roleId]: map,
+      }));
+    } catch (error) {
+      console.error(
+        `Failed to fetch permissions for role ${roleId}:`,
+        error
+      );
+    }
+  };
+
   // Fetch role permissions when active tab or permissions change
   useEffect(() => {
     if (!activeTab || permissions.length === 0) return;
-
-    const fetchRolePermissions = async () => {
-      try {
-        const res = await axios.get(
-          `/api/role-permission/roles/${activeTab}/permissions`
-        );
-        const permissionData = res.data || [];
-
-        const assignedPermissionIds = permissionData.map((p: any) =>
-          p.permissionId.toLowerCase().trim()
-        );
-
-        const map: Record<string, "yes" | "no"> = {};
-        permissions.forEach((perm) => {
-          const permIdNormalized = perm.id.toLowerCase().trim();
-          map[perm.id] = assignedPermissionIds.includes(permIdNormalized)
-            ? "yes"
-            : "no";
-        });
-
-        setRolePermissions((prev) => ({
-          ...prev,
-          [activeTab]: map,
-        }));
-      } catch (error) {
-        console.error(
-          `Failed to fetch permissions for role ${activeTab}:`,
-          error
-        );
-      }
-    };
-
-    fetchRolePermissions();
+    fetchRolePermissions(activeTab);
   }, [activeTab, permissions]);
 
   const handleTabChange = (roleId: string) => {
@@ -141,6 +164,9 @@ const RolePermissionTable: React.FC = () => {
         { permissionIds: selectedYes },
         { headers: { "Content-Type": "application/json" } }
       );
+
+      // Refresh to reflect saved state
+      await fetchRolePermissions(roleId);
 
       alert("✅ Permissions berhasil disimpan!");
     } catch (error) {
@@ -223,6 +249,9 @@ const RolePermissionTable: React.FC = () => {
                   <table className="min-w-full text-left">
                     <thead className="bg-gray-50 dark:bg-[#15203c]">
                       <tr>
+                        <th className="p-3 border-b dark:border-[#172036] w-14 text-center">
+                          No
+                        </th>
                         <th className="p-3 border-b dark:border-[#172036]">
                           Permission Name
                         </th>
@@ -235,11 +264,14 @@ const RolePermissionTable: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {permissions.map((perm) => (
+                      {permissions.map((perm, idx) => (
                         <tr
                           key={perm.id}
                           className="hover:bg-gray-50 dark:hover:bg-[#1b2a4a]"
                         >
+                          <td className="p-3 border-b dark:border-[#172036] text-center">
+                            {idx + 1}
+                          </td>
                           <td className="p-3 border-b dark:border-[#172036]">
                             {perm.name}
                           </td>

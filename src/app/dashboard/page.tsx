@@ -1,12 +1,8 @@
-import EmployeeAttendanceTrends from "@/components/Dashboard/HRM/EmployeeAttendanceTrends";
-import EmployeeLeaveRequest from "@/components/Dashboard/HRM/EmployeeLeaveRequest";
-import EmployeeList from "@/components/Dashboard/HRM/EmployeeList";
-import EmployeeSalary from "@/components/Dashboard/HRM/EmployeeSalary";
-import EmployeeWorkFormat from "@/components/Dashboard/HRM/EmployeeWorkFormat";
-import NewEmployees from "@/components/Dashboard/HRM/NewEmployees";
-import ResignedEmployees from "@/components/Dashboard/HRM/ResignedEmployees";
-import TotalEmployees from "@/components/Dashboard/HRM/TotalEmployees";
-import Welcome from "@/components/Dashboard/HRM/Welcome";
+import NewEmployees from "@/components/Dashboard/NewEmployees";
+import ResignedEmployees from "@/components/Dashboard/ResignedEmployees";
+import TotalEmployees from "@/components/Dashboard/TotalEmployees";
+import Welcome from "@/components/Dashboard/Welcome";
+import KpiRealtime from "@/components/Kpi/KpiRealtime";
 
 export default function Page() {
   return (
@@ -19,6 +15,10 @@ export default function Page() {
         <ResignedEmployees />
 
         <NewEmployees />
+      </div>
+
+      <div className="grid grid-cols-1  gap-[25px] mb-[25px]">
+        <KpiRealtime />
       </div>
 
       

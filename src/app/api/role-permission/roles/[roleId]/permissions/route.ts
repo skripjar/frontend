@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import axios from "axios";
 import { cookies } from "next/headers";
 
+// This route is dynamic because it reads cookies/params per request
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
+
 
 // Helper untuk ambil token & companyId dari cookie
 async function getTokenAndCompanyId() {
@@ -39,8 +44,14 @@ async function getTokenAndCompanyId() {
 }
 
 // ✅ GET: Ambil permissions untuk role tertentu
-export async function GET(req: Request, { params }: { params: { roleId: string } }) {
-  const { roleId } = params;
+export async function GET(
+  req: Request,
+  context: { params: Promise<{ roleId?: string }> }
+) {
+  const { roleId } = await context.params;
+  if (!roleId) {
+    return NextResponse.json({ message: "roleId tidak ditemukan." }, { status: 400 });
+  }
   const { token, companyId, error } = await getTokenAndCompanyId();
   if (error) return error;
 
@@ -68,8 +79,14 @@ export async function GET(req: Request, { params }: { params: { roleId: string }
 }
 
 // ✅ POST: Tambah permission ke role tertentu
-export async function POST(req: Request, { params }: { params: { roleId: string } }) {
-  const { roleId } = params;
+export async function POST(
+  req: Request,
+  context: { params: Promise<{ roleId?: string }> }
+) {
+  const { roleId } = await context.params;
+  if (!roleId) {
+    return NextResponse.json({ message: "roleId tidak ditemukan." }, { status: 400 });
+  }
   const { token, companyId, error } = await getTokenAndCompanyId();
   if (error) return error;
 
@@ -110,8 +127,14 @@ export async function POST(req: Request, { params }: { params: { roleId: string 
 }
 
 // ✅ PUT: Update permissions untuk role tertentu
-export async function PUT(req: Request, { params }: { params: { roleId: string } }) {
-  const { roleId } = params;
+export async function PUT(
+  req: Request,
+  context: { params: Promise<{ roleId?: string }> }
+) {
+  const { roleId } = await context.params;
+  if (!roleId) {
+    return NextResponse.json({ message: "roleId tidak ditemukan." }, { status: 400 });
+  }
   const { token, companyId, error } = await getTokenAndCompanyId();
   if (error) return error;
 

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import axios from "axios";
 
-const BASE_URL = "http://localhost:5100/api/v1";
+ 
 
 // ==================================================
 // GET: /api/kpi  --> Fetch KPI by companyId
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Request API ke backend KPI
-    const response = await axios.get(`${BASE_URL}/kpi/${companyId}`, {
+    const response = await axios.get(`${process.env.API}/kpi/${companyId}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Ambil user yang login
-    const userRes = await axios.get(`${BASE_URL}/member/me`, {
+    const userRes = await axios.get(`${process.env.API}/member/me`, {
       headers: { Authorization: `Bearer ${token}` },
       withCredentials: true,
     });
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
     };
 
     const createRes = await axios.post(
-      `${BASE_URL}/kpi/${companyId}`,
+      `${process.env.API}/kpi/${companyId}`,
       payload,
       {
         headers: { Authorization: `Bearer ${token}` },

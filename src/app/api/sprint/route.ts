@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import axios from "axios";
 
-const BASE_URL = "http://localhost:5100/api/v1";
-
+ 
 // ==================================================
 // GET: /api/sprint
 // ==================================================
@@ -33,7 +32,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Axios GET
-    const response = await axios.get(`${BASE_URL}/sprint/${companyId}`, {
+    const response = await axios.get(`${process.env.API}/sprint/${companyId}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -74,7 +73,7 @@ export async function POST(req: NextRequest) {
     }
 
     // GET user data via axios (member/me)
-    const userRes = await axios.get(`${BASE_URL}/member/me`, {
+    const userRes = await axios.get(`${process.env.API}/member/me`, {
       headers: { Authorization: `Bearer ${token}` },
       withCredentials: true,
     });
@@ -110,7 +109,7 @@ export async function POST(req: NextRequest) {
 
     // Axios POST
     const createRes = await axios.post(
-      `${BASE_URL}/sprint/${companyId}`,
+      `${process.env.API}/sprint/${companyId}`,
       newBody,
       {
         headers: { Authorization: `Bearer ${token}` },

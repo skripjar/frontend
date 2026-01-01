@@ -138,26 +138,30 @@ const AddSprint: React.FC = () => {
       <Toaster position="top-right" />
 
       <form onSubmit={handleSubmit}>
-        <div className="trezo-card bg-white dark:bg-[#0c1427] mb-[25px] p-[20px] md:p-[25px] rounded-md">
-          <h2 className="text-xl font-semibold mb-4">Buat Sprint</h2>
+        <div className="mx-auto bg-white dark:bg-[#0c1427] rounded-2xl shadow-sm border border-slate-100 dark:border-[#1f2a44] overflow-hidden">
+          {/* Header */}
+          <div className="px-8 py-6 border-b border-slate-100 dark:border-[#1f2a44] bg-gradient-to-r from-slate-50 to-white dark:from-[#0c1427] dark:to-[#111c32]">
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-white">Buat Sprint</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Isi informasi sprint baru untuk tim Anda</p>
+          </div>
 
-          <div className="space-y-4">
+          <div className="p-8 space-y-6">
             <div>
-              <label className="block mb-1 font-medium text-black dark:text-white">
-                Nama
+              <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Nama Sprint <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                placeholder="Nama Sprint"
-                className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
+                placeholder="Masukkan nama sprint"
+                className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
               />
             </div>
 
             <div>
-              <label className="block mb-1 font-medium text-black dark:text-white">
+              <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 Tujuan
               </label>
               <input
@@ -165,103 +169,138 @@ const AddSprint: React.FC = () => {
                 name="goal"
                 value={form.goal}
                 onChange={handleChange}
-                placeholder="Tujuan Sprint"
-                className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
+                placeholder="Tujuan yang ingin dicapai"
+                className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
               />
             </div>
 
             <div>
-              <label className="block mb-1 font-medium text-black dark:text-white">
+              <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 Deskripsi
               </label>
               <textarea
                 name="description"
                 value={form.description}
                 onChange={handleChange}
-                placeholder="Deskripsi Sprint"
-                className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
+                placeholder="Deskripsi detail sprint"
+                rows={4}
+                className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
               />
             </div>
 
-     {/* Tanggal Mulai */}
-<div>
-  <label className="block mb-1 font-medium text-black dark:text-white">
-    Tanggal Mulai
-  </label>
-  <Flatpickr
-    data-enable-time={false}
-    value={form.startDate ? new Date(form.startDate) : ""}
-    onChange={handleStartDateChange}
-    options={{ dateFormat: "Y-m-d" }}
-    className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
-  />
-</div>
+            {/* Tanggal Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Tanggal Mulai */}
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Tanggal Mulai <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <i className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">event</i>
+                  <Flatpickr
+                    data-enable-time={false}
+                    value={form.startDate ? new Date(form.startDate) : ""}
+                    onChange={handleStartDateChange}
+                    options={{ dateFormat: "Y-m-d" }}
+                    className="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                    placeholder="Pilih tanggal mulai"
+                  />
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Gunakan tanggal realistis agar burndown akurat.</p>
+              </div>
 
-{/* Tanggal Selesai */}
-<div>
-  <label className="block mb-1 font-medium text-black dark:text-white">
-    Tanggal Selesai
-  </label>
-  <Flatpickr
-    data-enable-time={false}
-    value={form.endDate ? new Date(form.endDate) : ""}
-    onChange={handleEndDateChange}
-    options={{ dateFormat: "Y-m-d" }}
-    className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
-  />
-</div>
-
+              {/* Tanggal Selesai */}
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Tanggal Selesai <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <i className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">event_upcoming</i>
+                  <Flatpickr
+                    data-enable-time={false}
+                    value={form.endDate ? new Date(form.endDate) : ""}
+                    onChange={handleEndDateChange}
+                    options={{ dateFormat: "Y-m-d" }}
+                    className="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                    placeholder="Pilih tanggal selesai"
+                  />
+                </div>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Pastikan selesai ≥ mulai.</p>
+              </div>
+            </div>
 
             <div>
-              <label className="block mb-1 font-medium text-black dark:text-white">
+              <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
                 Status
               </label>
               <select
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
+                className="w-full px-4 py-3 text-base font-semibold border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
               >
-                <option value="PLANNED">Direncanakan</option>
-                <option value="IN_PROGRESS">Sedang Berjalan</option>
-                <option value="DONE">Selesai</option>
+                <option value="PLANNED">📋 Direncanakan</option>
+                <option value="IN_PROGRESS">🚀 Sedang Berjalan</option>
+                <option value="DONE">✅ Selesai</option>
               </select>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Status sebaiknya mengikuti seremonial tim (planning, in progress, review).</p>
             </div>
 
-            <div>
-              <label className="block mb-1 font-medium text-black dark:text-white">
-                Story Points
-              </label>
-              <input
-                type="number"
-                name="storyPoints"
-                value={form.storyPoints}
-                onChange={handleChange}
-                className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
-              />
-            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Story Points
+                </label>
+                <input
+                  type="number"
+                  name="storyPoints"
+                  value={form.storyPoints}
+                  onChange={(e) => setForm({ ...form, storyPoints: Number(e.target.value || 0) })}
+                  min="0"
+                  className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                />
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Best practice: poin ditentukan manual via estimasi tim (planning poker).</p>
+              </div>
 
-            <div>
-              <label className="block mb-1 font-medium text-black dark:text-white">
-                Progress (%)
-              </label>
-              <input
-                type="number"
-                name="progress"
-                value={form.progress}
-                onChange={handleChange}
-                className="w-full p-3 border rounded text-black dark:text-white bg-white dark:bg-[#0c1427] border-gray-200 dark:border-[#172036]"
-              />
+              <div>
+                <label className="block mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Progress (%)
+                </label>
+                <div className="space-y-3">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={form.progress}
+                    onChange={(e) => setForm({ ...form, progress: Number(e.target.value) })}
+                    className="w-full accent-primary-500"
+                  />
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="number"
+                      name="progress"
+                      value={form.progress}
+                      onChange={(e) => setForm({ ...form, progress: Math.min(100, Math.max(0, Number(e.target.value || 0))) })}
+                      min="0"
+                      max="100"
+                      className="w-24 px-3 py-2 border border-slate-200 dark:border-[#1f2a44] rounded-lg bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                    />
+                    <span className="text-sm text-slate-500 dark:text-slate-400">Manual untuk sekarang; idealnya otomatis dari tugas/issue tracking.</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <input type="hidden" name="companyId" value={form.companyId} />
           </div>
 
-          <div className="flex justify-end gap-3 mt-5">
+          {/* Footer Buttons */}
+          <div className="px-8 py-6 border-t border-slate-100 dark:border-[#1f2a44] bg-slate-50 dark:bg-[#0a1122] flex justify-end gap-3">
             <button
               type="button"
               onClick={() => router.push("/sprint")}
-              className="px-4 py-2 bg-danger-500 text-white rounded hover:bg-danger-600"
+              className="px-6 py-2.5 border border-slate-300 dark:border-[#1f2a44] text-slate-700 dark:text-slate-300 rounded-xl font-medium hover:bg-slate-100 dark:hover:bg-[#1f2a44] transition-all"
             >
               Batal
             </button>
@@ -269,9 +308,19 @@ const AddSprint: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-primary-500 text-white rounded hover:bg-primary-600"
+              className="px-6 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-medium shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
             >
-              {loading ? "Memuat..." : "Simpan Sprint"}
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <i className="material-symbols-outlined animate-spin text-lg">autorenew</i>
+                  Menyimpan...
+                </span>
+              ) : (
+                <span className="flex items-center gap-2">
+                  <i className="material-symbols-outlined text-lg">save</i>
+                  Simpan Sprint
+                </span>
+              )}
             </button>
           </div>
         </div>

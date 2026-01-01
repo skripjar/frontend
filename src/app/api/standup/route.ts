@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import axios from "axios";
 
-const BASE_URL = "http://localhost:5100/api/v1";
-
+ 
 // ==========================
 // GET STANDUP LIST
 // ==========================
@@ -25,7 +24,7 @@ export async function GET() {
     );
     const companyId = payload.companyId;
 
-    const res = await axios.get(`${BASE_URL}/standup/${companyId}`, {
+    const res = await axios.get(`${process.env.API}/standup/${companyId}`, {
       headers: { Authorization: `Bearer ${token}` },
       withCredentials: true,
     });
@@ -60,7 +59,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
 
     // Ambil data user (agar dapat userId & companyId)
-    const userRes = await axios.get(`${BASE_URL}/member/me`, {
+    const userRes = await axios.get(`${process.env.API}/member/me`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
@@ -80,7 +79,7 @@ export async function POST(req: NextRequest) {
 
     // Hit backend sesuai requirement-mu
     const createRes = await axios.post(
-      `${BASE_URL}/standup/${companyId}`,
+      `${process.env.API}/standup/${companyId}`,
       payload,
       {
         headers: { Authorization: `Bearer ${token}` },
@@ -129,7 +128,7 @@ export async function PUT(req: Request) {
     const payload = { yesterday, today, blockers, date };
     console.log(payload)
     const res = await axios.put(
-      `${BASE_URL}/standup/${companyId}/${standupId}`,
+      `${process.env.API}/standup/${companyId}/${standupId}`,
       payload,
       { headers: { Authorization: `Bearer ${token}` } }
     );
@@ -167,7 +166,7 @@ export async function DELETE(req: Request) {
     console.log(companyId)
 
     // DELETE request ke backend
-    await axios.delete(`${BASE_URL}/standup/${companyId}/${standupId}`, {
+    await axios.delete(`${process.env.API}/standup/${companyId}/${standupId}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 

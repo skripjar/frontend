@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import axios from "axios";
 import { cookies } from "next/headers";
 
-const API_BASE = "http://localhost:5100/api/v1";
-
+ 
 // ======================================================
 // GET SPRINT BY ID
 // ======================================================
@@ -21,7 +20,7 @@ export async function GET(
       return NextResponse.json({ message: "Token tidak ditemukan" }, { status: 401 });
     }
 
-    const url = `${API_BASE}/sprint/detail/${sprintId}`;
+    const url = `${process.env.API}/sprint/detail/${sprintId}`;
     const response = await axios.get(url, {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -89,7 +88,7 @@ export async function PUT(
     // =========================
     // Kirim ke backend
     // =========================
-    const url = `${API_BASE}/sprint/${sprintId}`;
+    const url = `${process.env.API}/sprint/${sprintId}`;
     const response = await axios.put(url, body, {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -126,7 +125,7 @@ export async function DELETE(
     if (!token)
       return NextResponse.json({ message: "Token tidak ditemukan" }, { status: 401 });
 
-    const url = `${API_BASE}/sprint/${sprintId}`;
+    const url = `${process.env.API}/sprint/${sprintId}`;
     const response = await axios.delete(url, {
       headers: { Authorization: `Bearer ${token}` },
     });

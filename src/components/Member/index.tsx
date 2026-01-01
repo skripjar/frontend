@@ -16,6 +16,15 @@ interface Member {
   permissions?: string | string[];
   image?: string;
   companyId: string;
+  companyName?: string;
+  company?: {
+    id?: string;
+    name?: string;
+    companyName?: string;
+    nama?: string;
+    title?: string;
+    label?: string;
+  };
 }
 
 const MemberList: React.FC = () => {
@@ -30,8 +39,15 @@ const MemberList: React.FC = () => {
   const [permLoading, setPermLoading] = useState(true);
   const [denied, setDenied] = useState(false);
   const [permissions, setPermissions] = useState<string[]>([]);
+  const [companyMap, setCompanyMap] = useState<Record<string, string>>({});
+  const [fallbackCompanyName, setFallbackCompanyName] = useState("");
+  const [companyIdFromMe, setCompanyIdFromMe] = useState("");
+  const [companyNameFromApi, setCompanyNameFromApi] = useState("");
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+
+  const normalizeId = (val: any) => (val === undefined || val === null ? "" : String(val));
 
   // ============================
   // PERMISSION CHECK
@@ -88,6 +104,86 @@ const MemberList: React.FC = () => {
 
     fetchMembers();
   }, []);
+
+  // ============================
+  // FETCH COMPANY NAME MAP
+  // ============================
+  useEffect(() => {
+    const fetchCompanyMap = async () => {
+      try {
+        const res = await axios.get("/api/me", { withCredentials: true });
+        const payload = res.data?.data?.data
+        const companies = payload?.companyId;
+        const fallbackName = payload?.companyName || payload?.company || payload?.company_label || "";
+
+        let derivedCompanyId = "";
+
+        const map: Record<string, string> = {};
+
+        if (Array.isArray(companies)) {
+          companies.forEach((c: any) => {
+            if (!c) return;
+            const key = normalizeId(c.id ?? c);
+            if (!derivedCompanyId && key) derivedCompanyId = key;
+            if (c?.id) {
+              map[key] = c.name || c.companyName || c.company || c.nama || c.title || c.label || key;
+            }
+          });
+        } else if (companies && typeof companies === "object" && companies.id) {
+          const key = normalizeId(companies.id);
+          derivedCompanyId = key;
+          map[key] = companies.name || companies.companyName || companies.company || companies.nama || companies.title || companies.label || key;
+        } else if (typeof companies === "string") {
+          const key = normalizeId(companies);
+          derivedCompanyId = key;
+          map[key] = fallbackName || key;
+        } else if (payload?.companyName) {
+          const key = normalizeId(payload?.companyId || payload?.company || payload?.company_label);
+          if (key) {
+            derivedCompanyId = key;
+            map[key] = fallbackName || key;
+          }
+        }
+
+        setCompanyMap(map);
+        setFallbackCompanyName(fallbackName);
+        setCompanyIdFromMe(derivedCompanyId);
+       } catch (err) {
+        console.error("Gagal mengambil data company:", err);
+      }
+    };
+
+    fetchCompanyMap();
+  }, []);
+
+  // ============================
+  // FETCH COMPANY NAME BY ID (from /api/company)
+  // ============================
+  useEffect(() => {
+    const fetchCompanyName = async () => {
+      if (!companyIdFromMe) return;
+      try {
+        const res = await axios.get("/api/company", { withCredentials: true });
+        const raw = res?.data;
+        const list = Array.isArray(raw)
+          ? raw
+          : raw?.data || raw?.companies || raw?.items || [];
+
+        if (!Array.isArray(list)) return;
+
+        const target = list.find((c: any) => normalizeId(c?.id) === companyIdFromMe || normalizeId(c?._id) === companyIdFromMe);
+
+        if (target) {
+          const name = target.name || target.companyName || target.company || target.nama || target.title || target.label || "";
+          setCompanyNameFromApi(name || "");
+        }
+      } catch (err) {
+        console.error("Gagal mengambil data company dari /api/company:", err);
+      }
+    };
+
+    fetchCompanyName();
+  }, [companyIdFromMe]);
 
   // ============================
   // SEARCH
@@ -167,29 +263,45 @@ const MemberList: React.FC = () => {
   // LOADING PERMISSION
   // ============================
   if (permLoading) {
-    return <p className="text-center text-gray-500">Loading...</p>;
+    return (
+      <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-slate-200 bg-white text-sm text-slate-500 shadow-sm dark:border-[#1f2a44] dark:bg-[#0f172a]">
+        Loading data...
+      </div>
+    );
   }
 
+  const renderPermissions = (perms?: string | string[]) => {
+    if (!perms) return "-";
+    return Array.isArray(perms)
+      ? perms.join(" • ") || "-"
+      : perms;
+  };
+
+  const handleViewMember = (member: Member) => {
+    if (isLocked) return;
+    console.log("View member", member);
+    setSelectedMember(member);
+  };
+
+  const handleCloseDetail = () => {
+    setSelectedMember(null);
+  };
+  
   return (
-    <div className="relative trezo-card bg-white dark:bg-[#0c1427] mb-[25px] p-[20px] md:p-[25px] rounded-md">
+    <div className="relative mb-[25px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 ring-1 ring-black/5 dark:border-[#1f2a44] dark:bg-[#0f172a] dark:ring-white/5">
       {/* OVERLAY AKSES */}
       {denied && (
         <div className="absolute inset-0 z-20 flex items-center justify-center">
-          <div className="absolute inset-0 backdrop-blur-sm"></div>
-          <div className="relative p-10 rounded-md text-center max-w-md mx-auto">
-            <div className="w-20 h-20 flex items-center justify-center mb-4 mx-auto">
-              <i className="material-symbols-outlined text-5xl text-gray-700 dark:text-gray-300">
-                lock
-              </i>
+          <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" />
+          <div className="relative mx-auto max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl dark:bg-[#111b2f]">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-100">
+              <i className="material-symbols-outlined text-3xl">lock</i>
             </div>
-            <h3 className="text-xl font-semibold mb-2 text-gray-800 dark:text-gray-100">
-              Akses Ditolak
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
-              Paket Anda tidak memiliki izin untuk fitur ini.
-              <br /> Silakan upgrade paket untuk membuka akses.
+            <h3 className="mb-2 text-xl font-semibold text-slate-900 dark:text-white">Akses Ditolak</h3>
+            <p className="mb-5 text-sm text-slate-600 dark:text-slate-300">
+              Paket Anda tidak memiliki izin untuk fitur ini. Silakan upgrade paket untuk membuka akses.
             </p>
-            <button className="px-5 py-2 bg-primary-500 text-white rounded hover:bg-primary-600 transition">
+            <button className="rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-500">
               Upgrade Paket
             </button>
           </div>
@@ -198,37 +310,37 @@ const MemberList: React.FC = () => {
 
       {/* HEADER */}
       <div className="trezo-tabs products-tabs">
-        <div className="trezo-card-header mb-[20px] md:mb-[25px] sm:flex items-center justify-between">
-          <div className="trezo-card-title">
-            <form className="relative sm:w-[265px]">
-              <label className="leading-none absolute left-[13px] text-black dark:text-white mt-px top-1/2 -translate-y-1/2">
-                <i className="material-symbols-outlined !text-[20px]">search</i>
+        <div className="flex flex-col gap-4 border-b border-slate-200 px-6 pb-5 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-[#1f2a44]">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-200">Members</p>
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">Daftar anggota</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-300">Kelola akses, role, dan status verifikasi tim Anda.</p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <form className="relative w-full min-w-[260px] sm:min-w-[280px]">
+              <label className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">
+                <i className="material-symbols-outlined text-lg">search</i>
               </label>
               <input
                 type="text"
-                placeholder="Search member..."
+                placeholder="Cari member..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-gray-50 border border-gray-50 h-[36px] text-xs rounded-md w-full block text-black pl-[38px] pr-[13px] placeholder:text-gray-500 outline-0 dark:bg-[#15203c] dark:text-white dark:border-[#15203c]"
+                className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:bg-white focus:ring-2 focus:ring-primary-100 disabled:cursor-not-allowed dark:border-[#1f2a44] dark:bg-[#111b2f] dark:text-white dark:focus:border-primary-400 dark:focus:ring-primary-500/20"
               />
             </form>
-          </div>
 
-          <div className="trezo-card-subtitle mt-[15px] sm:mt-0">
             <Link
               href="/members/add-member/"
-              className={`inline-block transition-all rounded-md font-medium px-[13px] py-[6px] border hover:bg-primary-500 hover:text-white ${
+              className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-primary-200 dark:focus:ring-primary-500/30 ${
                 isLocked
-                  ? "text-gray-400 border-gray-300 cursor-not-allowed pointer-events-none"
-                  : "text-primary-500 border-primary-500"
+                  ? "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400 dark:border-[#1f2a44] dark:bg-[#0f172a]"
+                  : "border border-primary-600 bg-primary-600 text-white shadow-sm hover:-translate-y-[1px] hover:bg-primary-500"
               }`}
             >
-              <span className="inline-block relative pl-[22px]">
-                <i className="material-symbols-outlined !text-[22px] absolute left-0 top-1/2 -translate-y-1/2">
-                  add
-                </i>
-                Add New Member
-              </span>
+              <i className="material-symbols-outlined text-lg">add</i>
+              Tambah Member
             </Link>
           </div>
         </div>
@@ -236,70 +348,75 @@ const MemberList: React.FC = () => {
         {/* TABLE */}
         <div className="table-responsive overflow-x-auto">
           <table className="w-full">
-            <thead className="text-black dark:text-white">
-              <tr>
-                {["ID", "First Name", "Last Name", "Email", "Verified", "Role", "Permissions", "Action"].map((header, i) => (
+            <thead className="text-slate-900 dark:text-white">
+              <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-[#132037] dark:text-slate-200">
+                {["ID", "Nama", "Email", "Verified", "Role", "Permissions", "Action"].map((header, i) => (
                   <th
                     key={i}
-                    className="font-medium text-left px-[20px] py-[11px] bg-gray-50 dark:bg-[#15203c]"
+                    className="px-5 py-3 text-left"
                   >
                     {header}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="text-black dark:text-white">
-              {paginatedMembers.map((member) => (
-                <tr key={member.id}>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">{member.id}</td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">{member.firstName || "-"}</td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">{member.lastName || "-"}</td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">{member.email || "-"}</td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">
+            <tbody className="text-slate-900 dark:text-white">
+              {paginatedMembers.map((member, idx) => (
+                <tr
+                  key={member.id}
+                  className={idx % 2 === 0 ? "bg-white dark:bg-transparent" : "bg-slate-50/60 dark:bg-[#0f172a]"}
+                >
+                  <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-200">{(currentPage - 1) * productsPerPage + idx + 1}</td>
+                  <td className="px-5 py-4 text-sm font-semibold">
+                    {member.name || `${member.firstName || "-"} ${member.lastName || ""}`.trim() || "-"}
+                  </td>
+                  <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-200">{member.email || "-"}</td>
+                  <td className="px-5 py-4">
                     <span
-                      className={`px-[8px] py-[3px] inline-block rounded-sm font-medium text-xs ${
+                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
                         member.isVerified === true || member.isVerified === "true"
-                          ? "bg-green-100 text-green-600"
-                          : "bg-red-100 text-red-600"
+                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-100"
+                          : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-100"
                       }`}
                     >
-                      {member.isVerified === true || member.isVerified === "true" ? "Verified" : "Not Verified"}
+                      <span className="h-2 w-2 rounded-full bg-current" />
+                      {member.isVerified === true || member.isVerified === "true" ? "Verified" : "Pending"}
                     </span>
                   </td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">{member.role || "-"}</td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">
-                    {Array.isArray(member.permissions) ? member.permissions.join(", ") : member.permissions || "-"}
-                  </td>
-                  <td className="px-[20px] py-[15px] border-b dark:border-[#172036]">
-                    <div className="flex items-center gap-[9px]">
-                      <Link
-                        href={`/member/${member.id}`}
-                        className={`${isLocked ? "pointer-events-none text-gray-400" : "text-primary-500"}`}
-                        title="View"
-                      >
-                        <i className="material-symbols-outlined">visibility</i>
-                      </Link>
-
+                  <td className="px-5 py-4 text-sm font-medium text-slate-700 dark:text-slate-100">{member.role || "-"}</td>
+                  <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-200">{renderPermissions(member.permissions)}</td>
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-2 text-sm">
                       <button
                         type="button"
-                        onClick={() => handleEditMember(member.id)}
-                        className={`text-primary-500 hover:underline`}
-                        title="Edit"
-                        disabled={isLocked}
+                        onClick={() => handleViewMember(member)}
+                        className={`${isLocked ? "pointer-events-none text-slate-400" : "text-primary-600 transition hover:text-primary-500"}`}
+                        title="View detail"
+                        aria-label="Lihat detail member"
                       >
-                        <i className="material-symbols-outlined">edit</i>
+                        <i className="material-symbols-outlined text-lg">visibility</i>
                       </button>
 
                       <button
                         type="button"
-                        className={`text-danger-500 ${isLocked || deletingId === member.id ? "cursor-not-allowed pointer-events-none opacity-50" : ""}`}
+                        onClick={() => handleEditMember(member.id)}
+                        className="text-primary-600 transition hover:text-primary-500 disabled:text-slate-400"
+                        title="Edit"
+                        disabled={isLocked}
+                      >
+                        <i className="material-symbols-outlined text-lg">edit</i>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`text-rose-500 transition hover:text-rose-600 ${isLocked || deletingId === member.id ? "cursor-not-allowed opacity-50" : ""}`}
                         onClick={() => handleDeleteMember(member.id)}
                         title="Delete"
                       >
                         {deletingId === member.id ? (
-                          <i className="material-symbols-outlined animate-spin">autorenew</i>
+                          <i className="material-symbols-outlined animate-spin text-lg">autorenew</i>
                         ) : (
-                          <i className="material-symbols-outlined">delete</i>
+                          <i className="material-symbols-outlined text-lg">delete</i>
                         )}
                       </button>
                     </div>
@@ -309,7 +426,7 @@ const MemberList: React.FC = () => {
 
               {paginatedMembers.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="text-center py-6 text-gray-500 dark:text-gray-400">
+                  <td colSpan={7} className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-300">
                     {isLocked ? "Access denied" : "No members found."}
                   </td>
                 </tr>
@@ -319,32 +436,106 @@ const MemberList: React.FC = () => {
         </div>
 
         {/* PAGINATION */}
-        <div className="px-[20px] py-[12px] border-t dark:border-[#172036] flex items-center justify-between">
-          <p className="text-sm">
-            Showing {paginatedMembers.length} of {searchedMembers.length} results
+        <div className="flex items-center justify-between border-t border-slate-200 px-6 py-4 text-sm text-slate-600 dark:border-[#1f2a44] dark:text-slate-200">
+          <p>
+            Menampilkan {paginatedMembers.length} dari {searchedMembers.length} anggota
           </p>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1 || isLocked}
-              className="w-[31px] h-[31px] border rounded-md hover:bg-primary-500 hover:text-white disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-primary-50 hover:text-primary-600 disabled:opacity-50 dark:border-[#1f2a44] dark:text-slate-200 dark:hover:border-primary-400/50 dark:hover:bg-primary-500/10"
             >
-              &lt;
+              <span className="text-lg">‹</span>
             </button>
 
-            <span className="px-3">{currentPage}</span>
+            <span className="rounded-lg bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-[#132037] dark:text-white">
+              {currentPage}
+            </span>
 
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages || isLocked}
-              className="w-[31px] h-[31px] border rounded-md hover:bg-primary-500 hover:text-white disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-primary-50 hover:text-primary-600 disabled:opacity-50 dark:border-[#1f2a44] dark:text-slate-200 dark:hover:border-primary-400/50 dark:hover:bg-primary-500/10"
             >
-              &gt;
+              <span className="text-lg">›</span>
             </button>
           </div>
         </div>
       </div>
+
+      {selectedMember && (
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-900/10 ring-1 ring-black/5 dark:border-[#1f2a44] dark:bg-[#0f172a] dark:ring-white/5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-200">Detail Member</p>
+                <h3 className="text-xl font-semibold text-slate-900 dark:text-white">{selectedMember.name || `${selectedMember.firstName || "-"} ${selectedMember.lastName || ""}`.trim() || "-"}</h3>
+                <p className="text-sm text-slate-500 dark:text-slate-300">ID: {selectedMember.id}</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleCloseDetail}
+                className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-300 dark:hover:bg-[#132037]"
+                aria-label="Tutup detail"
+              >
+                <i className="material-symbols-outlined">close</i>
+              </button>
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#1f2a44] dark:bg-[#111b2f]">
+                <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Email</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{selectedMember.email || "-"}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#1f2a44] dark:bg-[#111b2f]">
+                <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Status</p>
+                <span
+                  className={`mt-1 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
+                    selectedMember.isVerified === true || selectedMember.isVerified === "true"
+                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-100"
+                      : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-100"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-current" />
+                  {selectedMember.isVerified === true || selectedMember.isVerified === "true" ? "Verified" : "Pending"}
+                </span>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#1f2a44] dark:bg-[#111b2f]">
+                <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Role</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{selectedMember.role || "-"}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#1f2a44] dark:bg-[#111b2f]">
+                <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Company</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{companyNameFromApi || companyIdFromMe || "-"}</p>
+               </div>
+              <div className="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-[#1f2a44] dark:bg-[#111b2f]">
+                <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Permissions</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">{renderPermissions(selectedMember.permissions)}</p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={handleCloseDetail}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-[#1f2a44] dark:text-slate-200 dark:hover:bg-[#132037]"
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                onClick={() => handleEditMember(selectedMember.id)}
+                className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-500"
+                disabled={isLocked}
+              >
+                Edit Member
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

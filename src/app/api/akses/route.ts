@@ -30,7 +30,7 @@ export async function GET() {
     // 🔥 GET DETAIL PAKET BY ID
     // ============================
     
-    const response = await axios.get(`http://localhost:5100/api/v1/paket/packages/${paketId}`);
+    const response = await axios.get(`${process.env.API}/paket/packages/${paketId}`);
       return NextResponse.json({
       paketId,
       paketData: response.data

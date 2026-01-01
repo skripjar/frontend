@@ -21,6 +21,8 @@ const AbsensiUI: React.FC = () => {
   const [permissions, setPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [denied, setDenied] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   // =============================
   // LOAD USER PERMISSIONS
@@ -154,7 +156,10 @@ const AbsensiUI: React.FC = () => {
         res = await axios.post("/api/absensi", payload);
       }
 
-      alert(`Absensi ${statusAbsensi} berhasil`);
+      // Show success modal
+      const statusLabel = statusAbsensi === "hadir" ? "Masuk" : statusAbsensi === "pulang" ? "Pulang" : "Izin/Cuti";
+      setSuccessMessage(`Absensi ${statusLabel} berhasil dicatat!`);
+      setShowSuccessModal(true);
 
       // RESET STATE
       setPhotoTaken(false);
@@ -175,154 +180,246 @@ const AbsensiUI: React.FC = () => {
   // RENDER UI
   // =============================
   return (
-    <div className="relative max-w-5xl mx-auto p-4">
+    <div className="relative w-full  mx-auto px-4 py-6">
+      {/* SUCCESS MODAL */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div 
+            className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+            onClick={() => setShowSuccessModal(false)}
+          ></div>
+          <div className="relative bg-white dark:bg-[#0f172a] p-8 md:p-10 rounded-2xl text-center max-w-md w-full mx-auto shadow-2xl ring-1 ring-black/5 dark:ring-white/5 animate-in zoom-in-95 duration-200">
+            {/* Success Icon with animation */}
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/20">
+              <div className="h-16 w-16 rounded-full bg-emerald-500 flex items-center justify-center animate-pulse">
+                <Check size={40} className="text-white" />
+              </div>
+            </div>
+            
+            {/* Title */}
+            <h3 className="text-2xl font-bold mb-2 text-slate-900 dark:text-white">
+              Berhasil! 🎉
+            </h3>
+            
+            {/* Message */}
+            <p className="text-slate-600 dark:text-slate-300 mb-6 text-base">
+              {successMessage}
+            </p>
+            
+            {/* Timestamp */}
+            <div className="bg-slate-100 dark:bg-[#1e293b] rounded-xl p-4 mb-6">
+              <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1">Waktu Tercatat</p>
+              <p className="text-lg font-semibold text-slate-900 dark:text-white">
+                {new Date().toLocaleString("id-ID", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })}
+              </p>
+            </div>
+            
+            {/* Close Button */}
+            <button
+              onClick={() => setShowSuccessModal(false)}
+              className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl shadow-lg shadow-emerald-500/25 hover:-translate-y-[1px] transition flex items-center justify-center gap-2"
+            >
+              <Check size={20} /> Selesai
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* DENIED OVERLAY */}
       {denied && (
         <div className="absolute inset-0 z-20 flex items-center justify-center">
-          <div className="absolute inset-0 backdrop-blur-sm"></div>
-          <div className="relative p-10 rounded-md text-center max-w-md mx-auto bg-white dark:bg-gray-800 shadow-lg">
-            <div className="w-20 h-20 flex items-center justify-center mb-4 mx-auto">
-              <i className="material-symbols-outlined text-5xl text-gray-700 dark:text-gray-300">
-                lock
-              </i>
+          <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm rounded-2xl"></div>
+          <div className="relative bg-white dark:bg-[#111b2f] p-10 rounded-2xl text-center max-w-md mx-auto shadow-2xl">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-100">
+              <i className="material-symbols-outlined text-3xl">lock</i>
             </div>
-            <h3 className="text-xl font-semibold mb-2 text-gray-800 dark:text-gray-100">
-              Akses Ditolak
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
+            <h3 className="text-xl font-semibold mb-2 text-slate-900 dark:text-white">Akses Ditolak</h3>
+            <p className="text-slate-600 dark:text-slate-300 mb-5 text-sm">
               Paket Anda tidak memiliki izin untuk fitur ini.
               <br /> Silakan upgrade paket untuk membuka akses.
             </p>
-            <button className="px-5 py-2 bg-primary-500 text-white rounded hover:bg-primary-600 transition">
+            <button className="px-5 py-2 bg-primary-600 text-white rounded-lg font-semibold shadow-sm hover:bg-primary-500 transition">
               Upgrade Paket
             </button>
           </div>
         </div>
       )}
 
-      <div className="mb-6 text-center text-3xl font-bold text-gray-800 dark:text-white">
-        <ClockDisplay />
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* CAMERA */}
-        <div className="flex-1">
-          <div className="relative rounded-2xl overflow-hidden bg-gray-100 dark:bg-gray-800 aspect-square shadow-lg flex items-center justify-center">
-            {!photoTaken ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <img src={photoDataUrl} alt="Captured" className="w-full h-full object-cover" />
-            )}
-            <canvas ref={canvasRef} className="hidden" />
-          </div>
-
-          <div className="flex gap-3 justify-center lg:justify-start mt-4">
-            {!photoTaken ? (
-              <button
-                onClick={capturePhoto}
-                className="flex-1 py-3 bg-purple-600 text-white font-semibold rounded-xl flex justify-center items-center gap-2 hover:bg-purple-700 transition"
-              >
-                <Camera size={20} /> Ambil Foto
-              </button>
-            ) : (
-              <button
-                onClick={retakePhoto}
-                className="flex-1 py-3 bg-gray-600 text-white font-semibold rounded-xl flex justify-center items-center gap-2 hover:bg-gray-700 transition"
-              >
-                <RefreshCw size={20} /> Ambil Ulang
-              </button>
-            )}
+      {/* MAIN CARD */}
+      <div className="bg-white dark:bg-[#0c1427] rounded-2xl shadow-2xl shadow-slate-900/10 ring-1 ring-black/5 dark:ring-white/5 border border-slate-200 dark:border-[#1f2a44] p-6 md:p-8">
+        {/* HEADER */}
+        <div className="mb-8 pb-6 border-b border-slate-200 dark:border-[#1f2a44] text-center">
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-200 mb-1">Absensi</p>
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
+            Presensi Kehadiran
+          </h2>
+          <div className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mt-4">
+            <ClockDisplay />
           </div>
         </div>
 
-        {/* FORM */}
-        <div className="flex-1 flex flex-col gap-4">
-          <div className="flex gap-4 justify-center lg:justify-start">
-            <button
-              onClick={() => {
-                setStatusAbsensi("hadir");
-                setShowCatatanInput(false);
-              }}
-              className={`flex-1 py-4 rounded-xl font-bold text-white text-lg shadow-md transition ${
-                statusAbsensi === "hadir" ? "bg-green-600" : "bg-green-400 hover:bg-green-500"
-              }`}
-            >
-              Masuk
-            </button>
+        <div className="flex flex-col lg:flex-row gap-8">
+          {/* CAMERA SECTION */}
+          <div className="flex-1">
+            <div className="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#111b2f] aspect-square shadow-inner ring-1 ring-black/5 dark:ring-white/5 flex items-center justify-center">
+              {!photoTaken ? (
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <img src={photoDataUrl} alt="Captured" className="w-full h-full object-cover" />
+              )}
+              <canvas ref={canvasRef} className="hidden" />
+              
+              {/* Camera overlay indicator */}
+              {!photoTaken && (
+                <div className="absolute inset-0 pointer-events-none border-4 border-dashed border-primary-400/30 rounded-2xl m-4"></div>
+              )}
+            </div>
 
-            <button
-              onClick={() => {
-                setStatusAbsensi("pulang");
-                setShowCatatanInput(false);
-              }}
-              className={`flex-1 py-4 rounded-xl font-bold text-lg text-white shadow-md transition ${
-                statusAbsensi === "pulang" ? "bg-blue-600" : "bg-blue-400 hover:bg-blue-500"
-              }`}
-            >
-              Pulang
-            </button>
+            <div className="flex gap-3 justify-center mt-5">
+              {!photoTaken ? (
+                <button
+                  onClick={capturePhoto}
+                  className="flex-1 py-4 bg-primary-600 hover:bg-primary-500 text-white font-semibold rounded-xl flex justify-center items-center gap-2 shadow-lg shadow-primary-500/25 hover:-translate-y-[1px] transition"
+                >
+                  <Camera size={20} /> Ambil Foto
+                </button>
+              ) : (
+                <button
+                  onClick={retakePhoto}
+                  className="flex-1 py-4 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-xl flex justify-center items-center gap-2 shadow-lg hover:-translate-y-[1px] transition"
+                >
+                  <RefreshCw size={20} /> Ambil Ulang
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="flex gap-3 justify-center lg:justify-start">
+          {/* FORM SECTION */}
+          <div className="flex-1 flex flex-col gap-5">
+            {/* STATUS BUTTONS */}
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => {
+                  setStatusAbsensi("hadir");
+                  setShowCatatanInput(false);
+                }}
+                className={`py-5 rounded-xl font-bold text-white text-lg shadow-lg transition hover:-translate-y-[1px] ${
+                  statusAbsensi === "hadir" 
+                    ? "bg-emerald-600 ring-4 ring-emerald-200 dark:ring-emerald-500/30" 
+                    : "bg-emerald-400 hover:bg-emerald-500"
+                }`}
+              >
+                <div className="flex flex-col items-center gap-1">
+                  <i className="material-symbols-outlined text-2xl">login</i>
+                  Masuk
+                </div>
+              </button>
+
+              <button
+                onClick={() => {
+                  setStatusAbsensi("pulang");
+                  setShowCatatanInput(false);
+                }}
+                className={`py-5 rounded-xl font-bold text-lg text-white shadow-lg transition hover:-translate-y-[1px] ${
+                  statusAbsensi === "pulang" 
+                    ? "bg-blue-600 ring-4 ring-blue-200 dark:ring-blue-500/30" 
+                    : "bg-blue-400 hover:bg-blue-500"
+                }`}
+              >
+                <div className="flex flex-col items-center gap-1">
+                  <i className="material-symbols-outlined text-2xl">logout</i>
+                  Pulang
+                </div>
+              </button>
+            </div>
+
+            {/* IZIN BUTTON */}
             <button
               onClick={() => {
                 setStatusAbsensi("izin");
                 setShowCatatanInput(true);
               }}
-              className={`px-5 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 transition shadow-md ${
+              className={`w-full py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition shadow-lg hover:-translate-y-[1px] ${
                 statusAbsensi === "izin"
-                  ? "bg-yellow-500 text-white"
-                  : "bg-yellow-200 text-yellow-800 hover:bg-yellow-300"
+                  ? "bg-amber-500 text-white ring-4 ring-amber-200 dark:ring-amber-500/30"
+                  : "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-500/30"
               }`}
             >
               <Edit2 size={18} /> Izin / Sakit / Cuti
             </button>
-          </div>
 
-          {showCatatanInput && (
-            <textarea
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              placeholder="Tulis keterangan..."
-              className="mt-2 w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-yellow-400 dark:bg-gray-700 dark:text-white resize-none"
-            />
-          )}
+            {/* CATATAN INPUT */}
+            {showCatatanInput && (
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Keterangan <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  value={catatan}
+                  onChange={(e) => setCatatan(e.target.value)}
+                  placeholder="Tulis keterangan izin, sakit, atau cuti..."
+                  rows={4}
+                  className="w-full border border-slate-200 dark:border-[#1f2a44] rounded-xl px-5 py-4 bg-slate-50 dark:bg-[#111b2f] text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-primary-500 focus:bg-white dark:focus:bg-[#0f172a] focus:ring-2 focus:ring-primary-100 dark:focus:ring-primary-500/20 outline-none transition resize-none"
+                />
+              </div>
+            )}
 
-          {/* Lokasi */}
-          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-xl text-center shadow-inner space-y-2">
-            <MapPin size={24} className="mx-auto text-red-500" />
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Latitude: {location?.lat ?? "-"}
-            </p>
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Longitude: {location?.lng ?? "-"}
-            </p>
+            {/* LOKASI */}
+            <div className="bg-slate-50 dark:bg-[#111b2f] p-5 rounded-xl border border-slate-200 dark:border-[#1f2a44]">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-500/15 flex items-center justify-center">
+                    <MapPin size={20} className="text-rose-600 dark:text-rose-400" />
+                  </div>
+                  <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Lokasi GPS</span>
+                </div>
+                <button
+                  onClick={getLocation}
+                  className="text-xs px-3 py-2 rounded-lg bg-slate-200 dark:bg-[#1f2a44] text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-[#2a3a5a] transition flex items-center gap-1"
+                >
+                  <RefreshCw size={14} /> Refresh
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-white dark:bg-[#0c1427] p-3 rounded-lg border border-slate-200 dark:border-[#1f2a44]">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Latitude</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">{location?.lat ?? "-"}</p>
+                </div>
+                <div className="bg-white dark:bg-[#0c1427] p-3 rounded-lg border border-slate-200 dark:border-[#1f2a44]">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">Longitude</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">{location?.lng ?? "-"}</p>
+                </div>
+              </div>
+            </div>
 
+            {/* SUBMIT BUTTON */}
             <button
-              onClick={getLocation}
-              className="mt-2 text-xs px-3 py-2 rounded-lg bg-gray-200 dark:bg-gray-700"
+              onClick={submitAbsensi}
+              className={`w-full py-5 rounded-xl text-white font-bold text-lg flex justify-center items-center gap-2 transition shadow-lg hover:-translate-y-[1px] ${
+                statusAbsensi === "hadir"
+                  ? "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-500/25"
+                  : statusAbsensi === "pulang"
+                  ? "bg-blue-600 hover:bg-blue-500 shadow-blue-500/25"
+                  : "bg-amber-500 hover:bg-amber-400 shadow-amber-500/25"
+              }`}
             >
-              Refresh Lokasi
+              <Check size={24} /> Submit Absensi
             </button>
           </div>
-
-          <button
-            onClick={submitAbsensi}
-            className={`w-full py-4 rounded-xl text-white font-bold text-lg flex justify-center items-center gap-2 transition shadow-md ${
-              statusAbsensi === "hadir"
-                ? "bg-green-600 hover:bg-green-700"
-                : statusAbsensi === "pulang"
-                ? "bg-blue-600 hover:bg-blue-700"
-                : "bg-yellow-500 hover:bg-yellow-600"
-            }`}
-          >
-            <Check size={24} /> Submit Absensi
-          </button>
         </div>
       </div>
     </div>

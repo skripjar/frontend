@@ -139,116 +139,187 @@ const getSprintName = (id: string) => {
 };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-4">
-      {/* LEFT FORM */}
-      <div className="bg-white shadow-md border border-gray-100 rounded-xl p-6 transition hover:shadow-lg">
-        <h5 className="text-xl font-bold mb-6 text-gray-800 flex items-center gap-2">
-          📝 Daily Standup
-        </h5>
+    <div className="w-full px-4 py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* LEFT FORM */}
+        <div className="bg-white dark:bg-[#0c1427] border border-slate-100 dark:border-[#1f2a44] rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-6 sm:px-8 py-6 border-b border-slate-100 dark:border-[#1f2a44] bg-gradient-to-r from-slate-50 to-white dark:from-[#0c1427] dark:to-[#111c32]">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 flex items-center justify-center">
+                <i className="material-symbols-outlined">edit_note</i>
+              </div>
+              <div>
+                <h5 className="text-xl font-bold text-slate-800 dark:text-white">Daily Standup</h5>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Catat update harian tim dengan rapi</p>
+              </div>
+            </div>
+          </div>
 
-        <div className="space-y-5">
-          <div className="space-y-1">
-            <label className="text-sm font-semibold text-gray-600">Sprint</label>
-            <select
-              name="sprintId"
-              value={form.sprintId}
-              onChange={handleForm}
-              className="w-full p-3 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                <i className="material-symbols-outlined text-base text-primary-500">flag</i>
+                Sprint
+              </label>
+              <div className="relative">
+                <i className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">playlist_add_check</i>
+                <select
+                  name="sprintId"
+                  value={form.sprintId}
+                  onChange={handleForm}
+                  className="w-full pl-11 pr-10 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all appearance-none"
+                >
+                  <option value="" disabled>{loading ? "Memuat sprint..." : "Pilih Sprint"}</option>
+                  {sprints.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
+                <i className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</i>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Pilih sprint aktif untuk mencatat standup.</p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Kemarin</label>
+              <textarea
+                name="yesterday"
+                placeholder="Apa yang kamu kerjakan kemarin?"
+                value={form.yesterday}
+                onChange={handleForm}
+                className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
+                rows={3}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Hari Ini</label>
+              <textarea
+                name="today"
+                placeholder="Apa yang akan kamu kerjakan hari ini?"
+                value={form.today}
+                onChange={handleForm}
+                className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all resize-none"
+                rows={3}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                <i className="material-symbols-outlined text-base text-red-500">warning</i>
+                Blockers
+              </label>
+              <textarea
+                name="blockers"
+                placeholder="Ada blockers?"
+                value={form.blockers}
+                onChange={handleForm}
+                className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-red-400/40 focus:border-red-300 transition-all resize-none"
+                rows={3}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                <i className="material-symbols-outlined text-base text-primary-500">event</i>
+                Tanggal
+              </label>
+              <div className="relative">
+                <i className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">calendar_today</i>
+                <Flatpickr
+                  value={form.date}
+                  onChange={([date]) =>
+                    setForm({ ...form, date: date ? date.toISOString().split("T")[0] : "" })
+                  }
+                  options={{ dateFormat: "Y-m-d" }}
+                  className="w-full pl-11 pr-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
+                  placeholder="Pilih tanggal"
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={submitStandup}
+              className="w-full py-3.5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 transition active:scale-[0.99]"
             >
-              <option value="">Pilih Sprint</option>
-              {sprints.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
+              <span className="flex items-center justify-center gap-2">
+                <i className="material-symbols-outlined text-lg">{editingId ? "save" : "task_alt"}</i>
+                {editingId ? "Update Standup" : "Submit Standup"}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* RIGHT HISTORY */}
+        <div ref={historyRef} className="bg-white dark:bg-[#0c1427] border border-slate-100 dark:border-[#1f2a44] rounded-2xl shadow-sm overflow-hidden max-h-[600px] flex flex-col">
+          <div className="px-6 sm:px-8 py-6 border-b border-slate-100 dark:border-[#1f2a44] bg-gradient-to-r from-slate-50 to-white dark:from-[#0c1427] dark:to-[#111c32]">
+            <h5 className="text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+              <i className="material-symbols-outlined text-primary-500">history</i>
+              Standup History
+            </h5>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Lihat catatan harian sebelumnya</p>
           </div>
 
-          <textarea
-            name="yesterday"
-            placeholder="Apa yang kamu kerjakan kemarin?"
-            value={form.yesterday}
-            onChange={handleForm}
-            className="w-full p-3 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
-            rows={3}
-          />
+          <div className="p-6 sm:p-8 overflow-y-auto flex-1">
+            {loading ? (
+              <div className="flex items-center justify-center py-10">
+                <i className="material-symbols-outlined animate-spin text-3xl text-primary-500">autorenew</i>
+              </div>
+            ) : standups.length === 0 ? (
+              <div className="flex flex-col items-center gap-3 text-center py-10">
+                <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-[#1f2a44] flex items-center justify-center">
+                  <i className="material-symbols-outlined text-2xl text-slate-400">event_busy</i>
+                </div>
+                <p className="text-slate-500 dark:text-slate-400 font-medium">Belum ada standup.</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500">Mulai catat progress harian untuk tim.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {standups.map((item) => {
+                  const date = item.date?.split("T")[0];
+                  return (
+                    <div key={item.id} className="p-4 sm:p-5 border border-slate-100 dark:border-[#1f2a44] rounded-xl bg-slate-50 dark:bg-[#0f172a] hover:border-primary-200 dark:hover:border-primary-500/40 hover:shadow-md transition">
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-9 h-9 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex items-center justify-center text-sm font-semibold">
+                            {(currentUser?.firstName || "U").slice(0, 1).toUpperCase()}
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-800 dark:text-white">{currentUser?.firstName || "Unknown"}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">Sprint: {getSprintName(item.sprintId)}</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-200 dark:bg-[#1f2a44] text-slate-600 dark:text-slate-300">{date}</span>
+                      </div>
 
-          <textarea
-            name="today"
-            placeholder="Apa yang akan kamu kerjakan hari ini?"
-            value={form.today}
-            onChange={handleForm}
-            className="w-full p-3 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
-            rows={3}
-          />
-       
+                      <div className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
+                        <p><span className="font-semibold text-slate-600 dark:text-slate-400">Yesterday:</span> {item.yesterday || "-"}</p>
+                        <p><span className="font-semibold text-slate-600 dark:text-slate-400">Today:</span> {item.today || "-"}</p>
+                        <p className="text-red-500 dark:text-red-400"><span className="font-semibold">Blockers:</span> {item.blockers || "-"}</p>
+                      </div>
 
-          <textarea
-            name="blockers"
-            placeholder="Ada blockers?"
-            value={form.blockers}
-            onChange={handleForm}
-            className="w-full p-3 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-red-400 focus:bg-white transition"
-            rows={3}
-          />
-
-          <div className="space-y-1">
-            <label className="text-sm font-semibold text-gray-600">Date</label>
-            <Flatpickr
-              value={form.date}
-              onChange={([date]) =>
-                setForm({ ...form, date: date ? date.toISOString().split("T")[0] : "" })
-              }
-              options={{ dateFormat: "Y-m-d" }}
-              className="w-full p-3 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
-            />
+                      <div className="flex gap-2 mt-4">
+                        <button
+                          onClick={() => editStandup(item)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 dark:border-amber-500/40 dark:text-amber-300 dark:bg-amber-900/30 transition"
+                        >
+                          <i className="material-symbols-outlined text-base">edit</i>
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => deleteStandup(item.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 dark:border-red-500/40 dark:text-red-300 dark:bg-red-900/30 transition"
+                        >
+                          <i className="material-symbols-outlined text-base">delete</i>
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-
-          <button
-            onClick={submitStandup}
-            className="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold shadow-md transition active:scale-95"
-          >
-            {editingId ? "Update Standup" : "Submit Standup"}
-          </button>
         </div>
-      </div>
-
-      {/* RIGHT HISTORY */}
-      <div ref={historyRef} className="bg-white shadow-md border border-gray-100 rounded-xl p-6 hover:shadow-lg transition max-h-[500px] overflow-y-auto">
-        <h5 className="text-xl font-bold mb-6 text-gray-800">📅 Standup History</h5>
-
-        {loading ? (
-          <p>Loading...</p>
-        ) : standups.length === 0 ? (
-          <p className="text-gray-500">Belum ada standup.</p>
-        ) : (
-        <div className="space-y-5 pr-2">
-  {standups.map((item) => {
-    const date = item.date?.split("T")[0];
-    return (
-      <div key={item.id} className="p-4 border rounded-xl bg-gray-50 hover:bg-gray-100 transition shadow-sm">
-        <div className="flex justify-between mb-2">
-          <span className="font-semibold text-primary-600">{currentUser?.firstName || "Unknown"}</span>
-          <span className="text-sm text-gray-500">{date}</span>
-        </div>
-
-        <p><strong>Sprint:</strong> {getSprintName(item.sprintId)}</p>
-        <p><strong>Yesterday:</strong> {item.yesterday}</p>
-        <p><strong>Today:</strong> {item.today}</p>
-        <p className="text-red-500 mt-1"><strong>Blockers:</strong> {item.blockers || "-"}</p>
-
-        <div className="flex gap-2 mt-2">
-          <button onClick={() => editStandup(item)} className="px-3 py-1 bg-yellow-400 text-white rounded hover:bg-yellow-500 transition">
-            Edit
-          </button>
-          <button onClick={() => deleteStandup(item.id)} className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition">
-            Delete
-          </button>
-        </div>
-      </div>
-    );
-  })}
-</div>
-
-        )}
       </div>
     </div>
   );
