@@ -62,7 +62,7 @@ export default function SignInForm() {
           </div>
 
           <div className="order-1 lg:order-2 xl:pl-[90px] 2xl:pl-[120px]">
-            <h1>Nexola</h1>
+            <h1>HelloKPI</h1>
             <div className="my-[17px] md:my-[25px]">
               <h1 className="font-semibold text-2xl mb-2">
                 Welcome back to Hello KPI Dashboard Pelanggan!
@@ -103,7 +103,7 @@ export default function SignInForm() {
                 href="/authentication/forgot-password"
                 className="inline-block text-primary-500 font-semibold hover:underline"
               >
-                Forgot Password?
+                Lupa Password?
               </Link>
 
               <button
@@ -121,7 +121,7 @@ export default function SignInForm() {
                 href="/authentication/sign-up"
                 className="text-primary-500 font-semibold hover:underline"
               >
-                Sign Up
+                Registrasi
               </Link>
             </p>
           </div>

@@ -70,7 +70,7 @@ export default function ForgotPasswordForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0c1427] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-primary-500"
-                  placeholder="example@nexora.com"
+                  placeholder="example@hellokpi.my.id"
                 />
               </div>
 
@@ -90,12 +90,12 @@ export default function ForgotPasswordForm() {
             </form>
 
             <p className="mt-[15px] md:mt-[20px]">
-              Back to{" "}
+              Kembali ke {" "}
               <Link
                 href="/authentication/sign-in"
                 className="text-primary-500 transition-all font-semibold hover:underline"
               >
-                Sign In
+		Login                
               </Link>
             </p>
           </div>
