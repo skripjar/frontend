@@ -10,6 +10,13 @@ interface ProfileData {
   password?: string;
 }
 
+interface PackageInfoState {
+  id: string | null;
+  name: string | null;
+  loading: boolean;
+  error: string | null;
+}
+
 const AccountSettingsForm: React.FC = () => {
   const [formData, setFormData] = useState<ProfileData>({
     firstName: "",
@@ -21,10 +28,117 @@ const AccountSettingsForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [packageInfo, setPackageInfo] = useState<PackageInfoState>({
+    id: null,
+    name: null,
+    loading: false,
+    error: null,
+  });
 
   useEffect(() => {
     fetchProfileData();
   }, []);
+
+  const normalizeId = (value: any) => (value ?? "").toString().trim().toLowerCase();
+
+  const fetchPackageForCompany = async (companyId: string) => {
+    setPackageInfo({ id: companyId?.toString() || null, name: null, loading: true, error: null });
+
+    try {
+      const companyRes = await axios.get("/api/company", { withCredentials: true });
+      const companyPayload = companyRes.data;
+      const companyList = Array.isArray(companyPayload)
+        ? companyPayload
+        : companyPayload?.data?.data ||
+          companyPayload?.data ||
+          companyPayload?.companies ||
+          companyPayload?.items ||
+          companyPayload?.result ||
+          [];
+
+      const targetCompany = Array.isArray(companyList)
+        ? companyList.find((company: any) => {
+            const targetId = normalizeId(companyId);
+            return (
+              normalizeId(company?.id) === targetId ||
+              normalizeId(company?._id) === targetId ||
+              normalizeId(company?.companyId) === targetId
+            );
+          })
+        : null;
+
+      if (!targetCompany) {
+        setPackageInfo({ id: companyId, name: null, loading: false, error: "Company tidak ditemukan." });
+        return;
+      }
+
+      const paketId =
+        targetCompany?.packageId ??
+        targetCompany?.paketId ??
+        targetCompany?.paketID ??
+        targetCompany?.package_id ??
+        targetCompany?.paket_id ??
+        targetCompany?.package ??
+        targetCompany?.paket ??
+        null;
+
+      if (!paketId) {
+        setPackageInfo({
+          id: companyId,
+          name: null,
+          loading: false,
+          error: "Paket belum terhubung pada company ini.",
+        });
+        return;
+      }
+
+      try {
+        const paketRes = await axios.get("/api/paket", { withCredentials: true });
+        const paketPayload = paketRes.data;
+        const paketList = Array.isArray(paketPayload)
+          ? paketPayload
+          : paketPayload?.data || paketPayload?.paket || [];
+
+        const targetPaket = Array.isArray(paketList)
+          ? paketList.find((paket: any) => {
+              const targetId = normalizeId(paketId);
+              return normalizeId(paket?.id) === targetId || normalizeId(paket?._id) === targetId;
+            })
+          : null;
+
+        if (targetPaket?.name) {
+          setPackageInfo({ id: paketId.toString(), name: targetPaket.name, loading: false, error: null });
+          return;
+        }
+      } catch (err) {
+        console.error("Error fetching paket list:", err);
+      }
+
+      try {
+        const detailRes = await axios.get(`/api/paket/packages/${paketId}`, { withCredentials: true });
+        const detailRaw = detailRes.data?.data || detailRes.data;
+        const detailName = detailRaw?.name || detailRaw?.packageName || detailRaw?.title || null;
+
+        setPackageInfo({
+          id: paketId.toString(),
+          name: detailName,
+          loading: false,
+          error: detailName ? null : "Paket tidak ditemukan.",
+        });
+      } catch (detailErr) {
+        console.error("Error fetching paket detail:", detailErr);
+        setPackageInfo({
+          id: paketId.toString(),
+          name: null,
+          loading: false,
+          error: "Paket tidak ditemukan.",
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching package info:", error);
+      setPackageInfo(prev => ({ ...prev, loading: false, error: "Gagal memuat paket." }));
+    }
+  };
 
   const fetchProfileData = async () => {
     try {
@@ -32,6 +146,12 @@ const AccountSettingsForm: React.FC = () => {
       const response = await axios.get("/api/me", { withCredentials: true });
 
       const datauser = response.data?.data?.data;
+      const companyId =
+        datauser?.companyId ||
+        datauser?.company_id ||
+        datauser?.companyID ||
+        datauser?.company?.id ||
+        null;
 
       setFormData({
         firstName: datauser?.firstName || "",
@@ -39,6 +159,12 @@ const AccountSettingsForm: React.FC = () => {
         email: datauser?.email || "",
         password: "",
       });
+
+      if (companyId) {
+        await fetchPackageForCompany(companyId.toString());
+      } else {
+        setPackageInfo({ id: null, name: null, loading: false, error: "Company ID tidak ditemukan pada profile." });
+      }
     } catch (error) {
       console.error("Error fetching profile:", error);
       setMessage({ type: "error", text: "Gagal memuat data profile" });
@@ -52,48 +178,46 @@ const AccountSettingsForm: React.FC = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setLoading(true);
-  setMessage(null);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage(null);
 
-  try {
-    const updateData: any = {
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      email: formData.email,
-    };
-    if (formData.password?.trim()) updateData.password = formData.password;
+    try {
+      const updateData: any = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+      };
+      if (formData.password?.trim()) updateData.password = formData.password;
 
-    const response = await axios.put("/api/me", updateData, { withCredentials: true });
-    const result = response.data.data;
-    console.log("Update profile response:", result);
+      const response = await axios.put("/api/me", updateData, { withCredentials: true });
+      const result = response.data.data;
+      console.log("Update profile response:", result);
 
-    const updatedUser = result.data?.data;
-    setFormData({
-      firstName: updatedUser?.firstName || "",
-      lastName: updatedUser?.lastName || "",
-      email: updatedUser?.email || "",
-      password: "",
-    });
+      const updatedUser = result.data?.data;
+      setFormData({
+        firstName: updatedUser?.firstName || "",
+        lastName: updatedUser?.lastName || "",
+        email: updatedUser?.email || "",
+        password: "",
+      });
 
-    setMessage({ type: "success", text: "Profile berhasil diupdate!" });
+      setMessage({ type: "success", text: "Profile berhasil diupdate!" });
 
-    // Reload halaman setelah 1 detik (untuk memberi waktu user melihat pesan sukses)
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
-
-  } catch (error: any) {
-    console.error("Error updating profile:", error);
-    setMessage({
-      type: "error",
-      text: error.message || "Gagal update profile",
-    });
-  } finally {
-    setLoading(false);
-  }
-};
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+      setMessage({
+        type: "error",
+        text: error.message || "Gagal update profile",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
   const handleCancel = () => {
@@ -116,6 +240,26 @@ const handleSubmit = async (e: React.FormEvent) => {
     <form onSubmit={handleSubmit}>
       <h5 className="!text-lg !mb-[6px]">Profile</h5>
       <p className="mb-[20px] md:mb-[25px]">Update profile kamu disini.</p>
+
+      <div className="mb-[20px] md:mb-[25px] rounded-md border border-gray-200 dark:border-[#172036] bg-gray-50 dark:bg-[#0c1427] p-4 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm text-gray-600 dark:text-gray-400">Paket langganan aktif</p>
+          {packageInfo.id && (
+            <p className="text-xs text-gray-500 dark:text-gray-500">ID Paket: {packageInfo.id}</p>
+          )}
+        </div>
+        <div className="text-right">
+          {packageInfo.loading ? (
+            <span className="text-sm text-gray-600 dark:text-gray-400">Memuat paket...</span>
+          ) : packageInfo.name ? (
+            <span className="font-semibold text-black dark:text-white">{packageInfo.name}</span>
+          ) : (
+            <span className="text-sm text-gray-600 dark:text-gray-400">
+              {packageInfo.error || "Paket belum terhubung."}
+            </span>
+          )}
+        </div>
+      </div>
 
       {message && (
         <div
