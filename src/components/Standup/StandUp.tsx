@@ -14,6 +14,13 @@ interface StandUpItem {
   blockers: string;
   date: string;
   createdAt: string;
+  userName?: string; // optional, for display
+}
+
+interface Member {
+  id: string;
+  firstName: string;
+  // add more fields if needed
 }
 
 interface Sprint {
@@ -26,6 +33,7 @@ const StandUp: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [sprints, setSprints] = useState<Sprint[]>([]);
   const [currentUser, setCurrentUser] = useState<{ id: string; firstName: string } | null>(null);
+  const [memberMap, setMemberMap] = useState<Record<string, Member>>({});
 
   const [form, setForm] = useState({
     sprintId: "",
@@ -52,11 +60,31 @@ const StandUp: React.FC = () => {
     }
   };
 
-  // Load Standups
+  // Load Standups & member names
   const loadStandups = async () => {
     try {
       const res = await axios.get("/api/standup");
-      setStandups(Array.isArray(res.data.data) ? res.data.data : []);
+      const standupList: StandUpItem[] = Array.isArray(res.data.data) ? res.data.data : [];
+      // Ambil semua userId unik
+      const userIds = Array.from(new Set(standupList.map(item => item.userId)));
+      // Fetch member data untuk setiap userId
+      const memberResults = await Promise.all(
+        userIds.map(async (id) => {
+          try {
+            const res = await axios.get(`/api/member/${id}`);
+            return { id, member: res.data.data?.data || res.data.data };
+          } catch {
+            return { id, member: { id, firstName: "Unknown" } };
+          }
+        })
+      );
+      // Buat map userId -> member
+      const memberMapObj: Record<string, Member> = {};
+      memberResults.forEach(({ id, member }) => {
+        memberMapObj[id] = member;
+      });
+      setMemberMap(memberMapObj);
+      setStandups(standupList);
       setTimeout(() => {
         historyRef.current?.scrollTo({ top: historyRef.current.scrollHeight, behavior: "smooth" });
       }, 100);
@@ -276,15 +304,16 @@ const getSprintName = (id: string) => {
               <div className="space-y-4">
                 {standups.map((item) => {
                   const date = item.date?.split("T")[0];
+                  const member = memberMap[item.userId];
                   return (
                     <div key={item.id} className="p-4 sm:p-5 border border-slate-100 dark:border-[#1f2a44] rounded-xl bg-slate-50 dark:bg-[#0f172a] hover:border-primary-200 dark:hover:border-primary-500/40 hover:shadow-md transition">
                       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2">
                           <div className="w-9 h-9 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 flex items-center justify-center text-sm font-semibold">
-                            {(currentUser?.firstName || "U").slice(0, 1).toUpperCase()}
+                            {(member?.firstName || "U").slice(0, 1).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-slate-800 dark:text-white">{currentUser?.firstName || "Unknown"}</p>
+                            <p className="text-sm font-semibold text-slate-800 dark:text-white">{member?.firstName || "Unknown"}</p>
                             <p className="text-xs text-slate-500 dark:text-slate-400">Sprint: {getSprintName(item.sprintId)}</p>
                           </div>
                         </div>
@@ -326,3 +355,5 @@ const getSprintName = (id: string) => {
 };
 
 export default StandUp;
+
+ 

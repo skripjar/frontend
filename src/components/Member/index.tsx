@@ -292,18 +292,16 @@ const MemberList: React.FC = () => {
       {/* OVERLAY AKSES */}
       {denied && (
         <div className="absolute inset-0 z-20 flex items-center justify-center">
-          <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm" />
-          <div className="relative mx-auto max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl dark:bg-[#111b2f]">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary-50 text-primary-600 dark:bg-primary-500/15 dark:text-primary-100">
-              <i className="material-symbols-outlined text-3xl">lock</i>
+          <div className="absolute inset-0 backdrop-blur-sm"></div>
+          <div className="relative w-full h-full flex flex-col items-center justify-center">
+            <div className="w-full bg-white dark:bg-[#111b2f] shadow-2xl rounded-md p-6 sm:p-8 md:p-10 text-center flex flex-col items-center justify-center max-w-full">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center mb-4 mx-auto">
+                <i className="material-symbols-outlined text-4xl sm:text-5xl text-gray-700 dark:text-gray-300">lock</i>
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold mb-2 text-gray-800 dark:text-gray-100">Akses Ditolak</h3>
+              <p className="text-gray-600 dark:text-gray-400 mb-4 text-xs sm:text-sm">Paket Anda tidak memiliki izin untuk fitur ini.</p>
+              <button className="px-4 py-2 sm:px-5 sm:py-2 bg-primary-500 text-white rounded hover:bg-primary-600 transition text-xs sm:text-sm">Upgrade Paket</button>
             </div>
-            <h3 className="mb-2 text-xl font-semibold text-slate-900 dark:text-white">Akses Ditolak</h3>
-            <p className="mb-5 text-sm text-slate-600 dark:text-slate-300">
-              Paket Anda tidak memiliki izin untuk fitur ini. Silakan upgrade paket untuk membuka akses.
-            </p>
-            <button className="rounded-lg bg-primary-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-500">
-              Upgrade Paket
-            </button>
           </div>
         </div>
       )}

@@ -88,7 +88,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ userName = "Admin" }) => {
 
   return (
     <div
-      className="relative profile-menu mx-[8px] md:mx-[10px] lg:mx-[12px] ltr:first:ml-0 ltr:last:mr-0 rtl:first:mr-0 rtl:last:ml-0"
+      className=" z-30  relative profile-menu mx-[8px] md:mx-[10px] lg:mx-[12px] ltr:first:ml-0 ltr:last:mr-0 rtl:first:mr-0 rtl:last:ml-0"
       ref={dropdownRef}
     >
       <button
@@ -100,7 +100,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ userName = "Admin" }) => {
       >
         {/* Avatar dengan Inisial */}
         <div
-          className={`w-[35px] h-[35px] md:w-[42px] md:h-[42px] rounded-full ltr:md:mr-[2px] ltr:lg:mr-[8px] rtl:md:ml-[2px] rtl:lg:ml-[8px] border-[2px] border-primary-200 inline-flex items-center justify-center ${avatarColor} text-white font-semibold text-sm md:text-base`}
+          className={`w-[48px] h-[48px] md:w-[56px] md:h-[56px] rounded-full ltr:md:mr-[2px] ltr:lg:mr-[8px] rtl:md:ml-[2px] rtl:lg:ml-[8px] border-[2.5px] border-primary-200 inline-flex items-center justify-center ${avatarColor} text-white font-semibold text-lg md:text-xl`}
         >
           {initials}
         </div>
@@ -116,7 +116,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ userName = "Admin" }) => {
           <div className="flex items-center border-b border-gray-100 dark:border-[#172036] pb-[12px] mx-[20px] mb-[10px]">
             {/* Avatar dengan Inisial di Dropdown */}
             <div
-              className={`w-[31px] h-[31px] rounded-full ltr:mr-[9px] rtl:ml-[9px] border-2 border-primary-200 inline-flex items-center justify-center ${avatarColor} text-white font-medium text-xs`}
+              className={`w-[40px] h-[40px] rounded-full ltr:mr-[9px] rtl:ml-[9px] border-2 border-primary-200 inline-flex items-center justify-center ${avatarColor} text-white font-medium text-base`}
             >
               {initials}
             </div>
