@@ -162,9 +162,9 @@ const StandUp: React.FC = () => {
       alert("Gagal hapus standup. Cek console.");
     }
   };
-const getSprintName = (id: string) => {
-  return sprints.find(s => s.id === id)?.name || "-";
-};
+  const getSprintName = (id: string) => {
+    return sprints.find(s => s.id === id)?.name || "-";
+  };
 
   return (
     <div className="w-full px-4 py-8">
@@ -234,11 +234,11 @@ const getSprintName = (id: string) => {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
                 <i className="material-symbols-outlined text-base text-red-500">warning</i>
-                Blockers
+                Kendala
               </label>
               <textarea
                 name="blockers"
-                placeholder="Ada blockers?"
+                placeholder="Ada kendala?"
                 value={form.blockers}
                 onChange={handleForm}
                 className="w-full px-4 py-3 border border-slate-200 dark:border-[#1f2a44] rounded-xl bg-white dark:bg-[#0c1427] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-red-400/40 focus:border-red-300 transition-all resize-none"
@@ -323,7 +323,7 @@ const getSprintName = (id: string) => {
                       <div className="space-y-2 text-sm text-slate-700 dark:text-slate-200">
                         <p><span className="font-semibold text-slate-600 dark:text-slate-400">Yesterday:</span> {item.yesterday || "-"}</p>
                         <p><span className="font-semibold text-slate-600 dark:text-slate-400">Today:</span> {item.today || "-"}</p>
-                        <p className="text-red-500 dark:text-red-400"><span className="font-semibold">Blockers:</span> {item.blockers || "-"}</p>
+                        <p className="text-red-500 dark:text-red-400"><span className="font-semibold">Kendala:</span> {item.blockers || "-"}</p>
                       </div>
 
                       <div className="flex gap-2 mt-4">
@@ -356,4 +356,3 @@ const getSprintName = (id: string) => {
 
 export default StandUp;
 
- 

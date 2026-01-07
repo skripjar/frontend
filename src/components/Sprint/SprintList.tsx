@@ -5,6 +5,8 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogBackdrop, DialogPanel } from "@headlessui/react";
 import Swal from "sweetalert2";
+import ExportButton from "@/components/Export/ExportButton";
+import { exportToPDF, exportToExcel, sprintColumns } from "@/utils/exportUtils";
 
 interface Sprint {
   id: string;
@@ -135,52 +137,52 @@ const SprintList: React.FC = () => {
   // =============================
   // DELETE SPRINT
   // =============================
-  
-const handleDeleteSprint = async (id: string) => {
-  Swal.fire({
-    title: "Hapus Sprint?",
-    text: "Sprint yang dihapus tidak dapat dikembalikan.",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#d33",
-    cancelButtonColor: "#3085d6",
-    confirmButtonText: "Ya, hapus!",
-    cancelButtonText: "Batal",
-  }).then(async (result) => {
-    if (result.isConfirmed) {
-      try {
-        setDeletingId(id);
 
-        const loadingSwal = Swal.fire({
-          title: "Menghapus...",
-          text: "Mohon tunggu",
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading(),
-        });
+  const handleDeleteSprint = async (id: string) => {
+    Swal.fire({
+      title: "Hapus Sprint?",
+      text: "Sprint yang dihapus tidak dapat dikembalikan.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Ya, hapus!",
+      cancelButtonText: "Batal",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setDeletingId(id);
 
-        await axios.delete(`/api/sprint/${id}`);
+          const loadingSwal = Swal.fire({
+            title: "Menghapus...",
+            text: "Mohon tunggu",
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading(),
+          });
 
-        await loadSprints();
+          await axios.delete(`/api/sprint/${id}`);
 
-        Swal.fire({
-          title: "Berhasil!",
-          text: "Sprint berhasil dihapus.",
-          icon: "success",
-          timer: 1500,
-        });
-      } catch (err) {
-        console.error("Gagal menghapus sprint:", err);
-        Swal.fire({
-          title: "Gagal!",
-          text: "Terjadi kesalahan saat menghapus sprint.",
-          icon: "error",
-        });
-      } finally {
-        setDeletingId(null);
+          await loadSprints();
+
+          Swal.fire({
+            title: "Berhasil!",
+            text: "Sprint berhasil dihapus.",
+            icon: "success",
+            timer: 1500,
+          });
+        } catch (err) {
+          console.error("Gagal menghapus sprint:", err);
+          Swal.fire({
+            title: "Gagal!",
+            text: "Terjadi kesalahan saat menghapus sprint.",
+            icon: "error",
+          });
+        } finally {
+          setDeletingId(null);
+        }
       }
-    }
-  });
-};
+    });
+  };
 
 
   // =============================
@@ -259,11 +261,41 @@ const handleDeleteSprint = async (id: string) => {
               />
             </div>
 
+            {/* Export Button */}
+            <ExportButton
+              onExportPDF={() => {
+                const exportData = filteredSprints.map((s, idx) => ({
+                  no: idx + 1,
+                  name: s.name,
+                  goal: s.goal || "-",
+                  startDate: s.startDate?.split("T")[0] || "-",
+                  endDate: s.endDate?.split("T")[0] || "-",
+                  status: s.status.replace("_", " "),
+                  storyPoints: s.storyPoints || 0,
+                  progress: `${s.progress || 0}%`,
+                }));
+                exportToPDF(exportData, sprintColumns, "Laporan Sprint", "sprint-report");
+              }}
+              onExportExcel={() => {
+                const exportData = filteredSprints.map((s, idx) => ({
+                  no: idx + 1,
+                  name: s.name,
+                  goal: s.goal || "-",
+                  startDate: s.startDate?.split("T")[0] || "-",
+                  endDate: s.endDate?.split("T")[0] || "-",
+                  status: s.status.replace("_", " "),
+                  storyPoints: s.storyPoints || 0,
+                  progress: `${s.progress || 0}%`,
+                }));
+                exportToExcel(exportData, sprintColumns, "Sprint", "sprint-report");
+              }}
+              disabled={filteredSprints.length === 0}
+            />
+
             <a
               href="/sprint/add-sprint"
-              className={`inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-medium shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5 transition-all duration-200 ${
-                isLocked ? "opacity-40 cursor-not-allowed pointer-events-none" : ""
-              }`}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-xl font-medium shadow-lg shadow-primary-500/30 hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5 transition-all duration-200 ${isLocked ? "opacity-40 cursor-not-allowed pointer-events-none" : ""
+                }`}
             >
               <i className="material-symbols-outlined text-xl">add</i>
               Add Sprint
@@ -332,11 +364,10 @@ const handleDeleteSprint = async (id: string) => {
                         <button
                           type="button"
                           onClick={() => handleEditSprint(sprint.id)}
-                          className={`p-2 rounded-lg transition-all ${
-                            isLocked
+                          className={`p-2 rounded-lg transition-all ${isLocked
                               ? "cursor-not-allowed text-slate-300 dark:text-slate-600"
                               : "text-slate-500 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20"
-                          }`}
+                            }`}
                           disabled={isLocked}
                           title="Edit"
                         >
@@ -346,11 +377,10 @@ const handleDeleteSprint = async (id: string) => {
                         {/* DELETE */}
                         <button
                           type="button"
-                          className={`p-2 rounded-lg transition-all ${
-                            isLocked || deletingId === sprint.id
+                          className={`p-2 rounded-lg transition-all ${isLocked || deletingId === sprint.id
                               ? "cursor-not-allowed text-slate-300 dark:text-slate-600"
                               : "text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                          }`}
+                            }`}
                           onClick={() => handleDeleteSprint(sprint.id)}
                           disabled={isLocked || deletingId === sprint.id}
                           title="Delete"
@@ -385,73 +415,72 @@ const handleDeleteSprint = async (id: string) => {
         </div>
 
         {/* PAGINATION */}
-          <div className="flex flex-col sm:flex-row items-center justify-between mt-6 gap-4">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Menampilkan <span className="font-medium text-slate-700 dark:text-slate-200">{filteredSprints.length === 0 ? 0 : indexOfFirst + 1}</span> -{" "}
-              <span className="font-medium text-slate-700 dark:text-slate-200">{Math.min(indexOfLast, filteredSprints.length)}</span> dari{" "}
-              <span className="font-medium text-slate-700 dark:text-slate-200">{filteredSprints.length}</span> sprint
-            </p>
+        <div className="flex flex-col sm:flex-row items-center justify-between mt-6 gap-4">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Menampilkan <span className="font-medium text-slate-700 dark:text-slate-200">{filteredSprints.length === 0 ? 0 : indexOfFirst + 1}</span> -{" "}
+            <span className="font-medium text-slate-700 dark:text-slate-200">{Math.min(indexOfLast, filteredSprints.length)}</span> dari{" "}
+            <span className="font-medium text-slate-700 dark:text-slate-200">{filteredSprints.length}</span> sprint
+          </p>
 
-            <div className="flex items-center gap-1 bg-slate-50 dark:bg-[#0f172a] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1f2a44]">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                disabled={currentPage === 1 || totalPages === 0}
-                className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1f2a44] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <i className="material-symbols-outlined text-xl">chevron_left</i>
-              </button>
+          <div className="flex items-center gap-1 bg-slate-50 dark:bg-[#0f172a] px-2 py-2 rounded-xl border border-slate-200 dark:border-[#1f2a44]">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+              disabled={currentPage === 1 || totalPages === 0}
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1f2a44] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            >
+              <i className="material-symbols-outlined text-xl">chevron_left</i>
+            </button>
 
-              {(() => {
-                const pages: Array<number | string> = [];
-                if (totalPages <= 5) {
-                  for (let i = 1; i <= totalPages; i += 1) pages.push(i);
-                } else {
-                  pages.push(1);
-                  const start = Math.max(2, currentPage - 1);
-                  const end = Math.min(totalPages - 1, currentPage + 1);
-                  if (start > 2) pages.push("left-ellipsis");
-                  for (let i = start; i <= end; i += 1) pages.push(i);
-                  if (end < totalPages - 1) pages.push("right-ellipsis");
-                  pages.push(totalPages);
+            {(() => {
+              const pages: Array<number | string> = [];
+              if (totalPages <= 5) {
+                for (let i = 1; i <= totalPages; i += 1) pages.push(i);
+              } else {
+                pages.push(1);
+                const start = Math.max(2, currentPage - 1);
+                const end = Math.min(totalPages - 1, currentPage + 1);
+                if (start > 2) pages.push("left-ellipsis");
+                for (let i = start; i <= end; i += 1) pages.push(i);
+                if (end < totalPages - 1) pages.push("right-ellipsis");
+                pages.push(totalPages);
+              }
+
+              return pages.map((page, idx) => {
+                if (typeof page === "string") {
+                  return (
+                    <span
+                      key={`${page}-${idx}`}
+                      className="min-w-[40px] h-10 flex items-center justify-center text-slate-400 dark:text-slate-500"
+                    >
+                      ...
+                    </span>
+                  );
                 }
 
-                return pages.map((page, idx) => {
-                  if (typeof page === "string") {
-                    return (
-                      <span
-                        key={`${page}-${idx}`}
-                        className="min-w-[40px] h-10 flex items-center justify-center text-slate-400 dark:text-slate-500"
-                      >
-                        ...
-                      </span>
-                    );
-                  }
-
-                  return (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`min-w-[40px] h-10 rounded-lg font-medium transition-all ${
-                        currentPage === page
-                          ? "bg-primary-500 text-white shadow-lg shadow-primary-500/30"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1f2a44]"
+                return (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`min-w-[40px] h-10 rounded-lg font-medium transition-all ${currentPage === page
+                        ? "bg-primary-500 text-white shadow-lg shadow-primary-500/30"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1f2a44]"
                       }`}
-                    >
-                      {page}
-                    </button>
-                  );
-                });
-              })()}
+                  >
+                    {page}
+                  </button>
+                );
+              });
+            })()}
 
-              <button
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages || 1))}
-                disabled={currentPage === totalPages || totalPages === 0}
-                className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1f2a44] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <i className="material-symbols-outlined text-xl">chevron_right</i>
-              </button>
-            </div>
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages || 1))}
+              disabled={currentPage === totalPages || totalPages === 0}
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1f2a44] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            >
+              <i className="material-symbols-outlined text-xl">chevron_right</i>
+            </button>
           </div>
+        </div>
       </div>
 
       {/* MODAL ADD SPRINT */}

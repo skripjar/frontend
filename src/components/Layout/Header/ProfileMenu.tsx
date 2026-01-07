@@ -2,46 +2,39 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 interface ProfileMenuProps {
-  userName?: string; // Nama user dari session/auth
+  userName?: string;
 }
 
 const ProfileMenu: React.FC<ProfileMenuProps> = ({ userName = "Admin" }) => {
-  const pathname = usePathname();
   const router = useRouter();
-
   const [active, setActive] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Fungsi untuk generate inisial dari nama
   const getInitials = (name: string): string => {
     const names = name.trim().split(' ');
-
     if (names.length === 1) {
       return names[0].substring(0, 2).toUpperCase();
     }
-
     const firstInitial = names[0].charAt(0);
     const lastInitial = names[names.length - 1].charAt(0);
     return (firstInitial + lastInitial).toUpperCase();
   };
 
-  // Fungsi untuk generate warna background berdasarkan nama
   const getAvatarColor = (name: string): string => {
     const colors = [
-      'bg-blue-500',
-      'bg-green-500',
-      'bg-purple-500',
-      'bg-pink-500',
+      'bg-primary-500',
+      'bg-emerald-500',
+      'bg-violet-500',
+      'bg-rose-500',
       'bg-indigo-500',
-      'bg-red-500',
-      'bg-yellow-500',
+      'bg-amber-500',
+      'bg-cyan-500',
       'bg-teal-500',
     ];
-
     const charCode = name.charCodeAt(0) + name.charCodeAt(name.length - 1);
     return colors[charCode % colors.length];
   };
@@ -52,10 +45,7 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ userName = "Admin" }) => {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/auth/logout", {
-        method: "POST",
-      });
-
+      const res = await fetch("/api/auth/logout", { method: "POST" });
       if (res.ok) {
         toast.success("Logout berhasil");
         router.push("/");
@@ -69,80 +59,83 @@ const ProfileMenu: React.FC<ProfileMenuProps> = ({ userName = "Admin" }) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setActive(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const initials = getInitials(userName);
   const avatarColor = getAvatarColor(userName);
 
   return (
-    <div
-      className=" z-30  relative profile-menu mx-[8px] md:mx-[10px] lg:mx-[12px] ltr:first:ml-0 ltr:last:mr-0 rtl:first:mr-0 rtl:last:ml-0"
-      ref={dropdownRef}
-    >
+    <div className="relative z-30" ref={dropdownRef}>
       <button
         type="button"
         onClick={handleDropdownToggle}
-        className={`flex items-center -mx-[5px] relative ltr:pr-[14px] rtl:pl-[14px] text-black dark:text-white ${
-          active ? "active" : ""
-        }`}
+        className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-xl hover:bg-gray-50 dark:hover:bg-[#1f2a44] transition-all"
       >
-        {/* Avatar dengan Inisial */}
+        {/* Avatar */}
         <div
-          className={`w-[48px] h-[48px] md:w-[56px] md:h-[56px] rounded-full ltr:md:mr-[2px] ltr:lg:mr-[8px] rtl:md:ml-[2px] rtl:lg:ml-[8px] border-[2.5px] border-primary-200 inline-flex items-center justify-center ${avatarColor} text-white font-semibold text-lg md:text-xl`}
+          className={`w-9 h-9 rounded-full flex items-center justify-center ${avatarColor} text-white font-semibold text-sm ring-2 ring-white dark:ring-[#0c1427]`}
         >
           {initials}
         </div>
 
-        <span className="block font-semibold text-[0px] lg:text-base">
+        {/* Name - hidden on mobile */}
+        <span className="hidden lg:block text-sm font-medium text-gray-700 dark:text-gray-200 max-w-[100px] truncate">
           {userName}
         </span>
-        <i className="ri-arrow-down-s-line text-[15px] absolute ltr:-right-[3px] rtl:-left-[3px] top-1/2 -translate-y-1/2 mt-px"></i>
+
+        {/* Arrow */}
+        <i className={`material-symbols-outlined !text-lg text-gray-400 transition-transform ${active ? 'rotate-180' : ''}`}>
+          expand_more
+        </i>
       </button>
 
+      {/* Dropdown */}
       {active && (
-        <div className="profile-menu-dropdown bg-white dark:bg-[0c1427] transition-all shadow-3xl dark:shadow-none py-[22px] absolute mt-[13px] md:mt-[14px] w-[195px] z-[1] top-full ltr:right-0 rtl:left-0 rounded-md">
-          <div className="flex items-center border-b border-gray-100 dark:border-[#172036] pb-[12px] mx-[20px] mb-[10px]">
-            {/* Avatar dengan Inisial di Dropdown */}
-            <div
-              className={`w-[40px] h-[40px] rounded-full ltr:mr-[9px] rtl:ml-[9px] border-2 border-primary-200 inline-flex items-center justify-center ${avatarColor} text-white font-medium text-base`}
-            >
-              {initials}
-            </div>
-
-            <div>
-              <span className="block text-black dark:text-white font-medium">
-                {userName}
-              </span>
- 
+        <div className="absolute top-full right-0 mt-2 w-56 bg-white dark:bg-[#0c1427] border border-gray-100 dark:border-[#1f2a44] rounded-xl shadow-xl overflow-hidden z-50">
+          {/* Profile Header */}
+          <div className="px-4 py-3 border-b border-gray-100 dark:border-[#1f2a44] bg-gray-50 dark:bg-[#111c32]">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${avatarColor} text-white font-semibold`}>
+                {initials}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-gray-800 dark:text-white leading-tight truncate !mb-0">
+                  {userName}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 leading-tight !mt-0 !mb-0">
+                  Pengguna
+                </p>
+              </div>
             </div>
           </div>
- 
-          <ul>
-          
-            <li>
-              <button
-                onClick={handleLogout}
-                className="block relative py-[7px] ltr:pl-[50px] ltr:pr-[20px] rtl:pr-[50px] rtl:pl-[20px] text-black dark:text-white transition-all hover:text-primary-500 w-full text-left"
-              >
-                <i className="material-symbols-outlined top-1/2 -translate-y-1/2 !text-[22px] absolute ltr:left-[20px] rtl:right-[20px]">
-                  logout
-                </i>
-                Logout
-              </button>
-            </li>
-          </ul>
+
+          {/* Menu Items */}
+          <div className="py-2">
+            <Link
+              href="/profile/settings"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-[#1f2a44] transition-colors"
+              onClick={() => setActive(false)}
+            >
+              <i className="material-symbols-outlined !text-xl text-gray-400">settings</i>
+              Pengaturan
+            </Link>
+
+            <hr className="my-2 border-gray-100 dark:border-[#1f2a44]" />
+
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors w-full"
+            >
+              <i className="material-symbols-outlined !text-xl">logout</i>
+              Keluar
+            </button>
+          </div>
         </div>
       )}
     </div>

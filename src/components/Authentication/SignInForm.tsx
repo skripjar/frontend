@@ -23,23 +23,23 @@ export default function SignInForm() {
 
     try {
       const resData = await axios.post("/api/auth/login", form);
-      
+
       if (resData.data?.user.status === true) {
         toast.success("Login berhasil");
         router.push("/dashboard");
-      } else if (resData.data?.user.status === false){
-         toast.warning("Akun belum diverifikasi", {
+      } else if (resData.data?.user.status === false) {
+        toast.warning("Akun belum diverifikasi", {
           action: {
             label: "Verifikasi",
             onClick: () => router.push("/authentication/resend-code"),
           },
         });
-      }else {
+      } else {
         toast.error(resData.data?.message || "Login gagal");
       }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        toast.warning(err.response?.data?.message);
+        toast.warning(err.response?.data?.message || "Email atau password salah");
       } else {
         toast.warning("Terjadi kesalahan pada server");
       }

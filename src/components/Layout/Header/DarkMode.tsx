@@ -3,11 +3,9 @@
 import React, { useState, useEffect } from "react";
 
 const DarkMode: React.FC = () => {
-  // Light/Dark Mode
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
 
   useEffect(() => {
-    // Retrieve the user's preference from local storage
     const storedPreference = localStorage.getItem("theme");
     if (storedPreference === "dark") {
       setIsDarkMode(true);
@@ -19,10 +17,7 @@ const DarkMode: React.FC = () => {
   };
 
   useEffect(() => {
-    // Update the user's preference in local storage
     localStorage.setItem("theme", isDarkMode ? "dark" : "light");
-
-    // Update the class on the <html> element to apply the selected mode
     const htmlElement = document.querySelector("html");
     if (htmlElement) {
       if (isDarkMode) {
@@ -34,19 +29,16 @@ const DarkMode: React.FC = () => {
   }, [isDarkMode]);
 
   return (
-    <>
-      <div className="relative mx-[8px] md:mx-[10px] lg:mx-[12px] ltr:first:ml-0 ltr:last:mr-0 rtl:first:mr-0 rtl:last:ml-0">
-        <button
-          type="button"
-          className="light-dark-toggle leading-none inline-block transition-all relative top-[2px] text-[#fe7a36]"
-          onClick={handleToggle}
-        >
-          <i className="material-symbols-outlined !text-[20px] md:!text-[22px]">
-            light_mode
-          </i>
-        </button>
-      </div>
-    </>
+    <button
+      type="button"
+      className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-gray-50 dark:bg-[#1f2a44] text-amber-500 dark:text-amber-400 hover:bg-amber-50 hover:text-amber-600 dark:hover:bg-amber-900/30 dark:hover:text-amber-300 transition-all"
+      onClick={handleToggle}
+      aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
+    >
+      <i className="material-symbols-outlined !text-xl">
+        {isDarkMode ? "dark_mode" : "light_mode"}
+      </i>
+    </button>
   );
 };
 

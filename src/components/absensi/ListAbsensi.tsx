@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import ExportButton from "@/components/Export/ExportButton";
+import { exportToPDF, exportToExcel, absensiColumns } from "@/utils/exportUtils";
 
 interface Absensi {
   id: string;
@@ -108,6 +110,25 @@ const ListAbsensi: React.FC = () => {
     setCurrentPage(1);
   }, [searchQuery]);
 
+  // ======================================================
+  // 📤 EXPORT FUNCTIONS
+  // ======================================================
+  const exportData = filtered.map((a) => ({
+    userId: a.userId,
+    tanggal: a.tanggal,
+    waktuMasuk: a.waktuMasuk,
+    waktuKeluar: a.waktuKeluar || "-",
+    status: a.status_absensi,
+  }));
+
+  const handleExportPDF = () => {
+    exportToPDF(exportData, absensiColumns, "Laporan Absensi", "laporan-absensi");
+  };
+
+  const handleExportExcel = () => {
+    exportToExcel(exportData, absensiColumns, "Absensi", "laporan-absensi");
+  };
+
   return (
     <div className="relative trezo-card bg-white dark:bg-[#0c1427] mb-[25px] p-[20px] md:p-[25px] rounded-md">
 
@@ -130,14 +151,19 @@ const ListAbsensi: React.FC = () => {
         </div>
       )}
 
-      {/* SEARCH INPUT */}
-      <div className="trezo-card-header mb-[20px] md:mb-[25px]">
+      {/* HEADER: SEARCH + EXPORT */}
+      <div className="trezo-card-header mb-[20px] md:mb-[25px] flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
         <input
           type="text"
           placeholder="Cari userId atau tanggal..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="bg-gray-50 border h-[36px] rounded-md w-full px-3 text-black dark:bg-[#15203c] dark:text-white"
+          className="bg-gray-50 border h-[36px] rounded-md w-full sm:max-w-[300px] px-3 text-black dark:bg-[#15203c] dark:text-white"
+        />
+        <ExportButton
+          onExportPDF={handleExportPDF}
+          onExportExcel={handleExportExcel}
+          disabled={filtered.length === 0}
         />
       </div>
 

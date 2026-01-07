@@ -4,6 +4,7 @@ import "react-calendar/dist/Calendar.css";
 import "swiper/css";
 import "swiper/css/bundle";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { NotificationProvider } from "@/providers/NotificationProvider";
 
 // globals
 import "./globals.css";
@@ -18,10 +19,10 @@ const inter = Inter({
   variable: "--font-body",
   subsets: ["latin"],
 });
-  
+
 export const metadata: Metadata = {
-  title: "Nexola",
-  description: "Dashboard",
+  title: "HelloKPI",
+  description: "HR Management Dashboard",
 };
 
 export default function RootLayout({
@@ -34,11 +35,14 @@ export default function RootLayout({
       <body
         className={`${inter.variable} antialiased`}
       >
-<AuthProvider>
-        <LayoutProvider>{children}</LayoutProvider>
-        <Toaster/>
+        <AuthProvider>
+          <NotificationProvider>
+            <LayoutProvider>{children}</LayoutProvider>
+          </NotificationProvider>
+          <Toaster />
         </AuthProvider>
       </body>
     </html>
   );
 }
+

@@ -21,7 +21,7 @@ interface Department {
 }
 
 const EditUserForm: React.FC<EditUserFormProps> = ({ userId }) => {
-  const router =  useRouter();
+  const router = useRouter();
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -64,13 +64,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ userId }) => {
         setRoles(Array.isArray(rolesRes.data) ? rolesRes.data : rolesRes.data.data || []);
 
         // Fetch departments
-        const depRes = await axios.get("/api/depedensi", { withCredentials: true });
+        const depRes = await axios.get("/api/department", { withCredentials: true });
         setDepartments(Array.isArray(depRes.data) ? depRes.data : depRes.data.data || []);
 
         // Fetch user data
         const userRes = await axios.get(`/api/member/${userId}`, { withCredentials: true });
         const u = userRes?.data?.data?.data;
-      
+
         setFormData({
           firstName: u?.firstName || "",
           lastName: u?.lastName || "",
@@ -115,12 +115,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ userId }) => {
       const payload =
         formData.password.trim() === ""
           ? {
-              firstName: formData.firstName,
-              lastName: formData.lastName,
-              email: formData.email,
-              roleId: formData.roleId,
-              departmentId: formData.departmentId,
-            }
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            email: formData.email,
+            roleId: formData.roleId,
+            departmentId: formData.departmentId,
+          }
           : formData;
 
       const res = await axios.put(`/api/member/${userId}`, payload, {
@@ -131,11 +131,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ userId }) => {
         toast.error("Gagal update user");
       } else {
         toast.success("User berhasil diperbarui!");
-        
-// Delay sedikit agar toast sempat muncul
-setTimeout(() => {
-  router.push("/members/team-members/");
-}, 800);
+
+        // Delay sedikit agar toast sempat muncul
+        setTimeout(() => {
+          router.push("/members/team-members/");
+        }, 800);
 
       }
     } catch (err) {
@@ -213,7 +213,7 @@ setTimeout(() => {
                 className="border border-gray-300 dark:border-gray-700 rounded-xl px-4 h-14 bg-white dark:bg-[#0f1529] focus:ring-2 focus:ring-primary-500 outline-none transition"
               />
             </div>
- 
+
 
             {/* ROLE */}
             <div className="flex flex-col gap-2 sm:col-span-2">
@@ -249,18 +249,18 @@ setTimeout(() => {
           </div>
 
           {/* BUTTON */}
-         <div className="mt-10">
-  <button
-    type="submit"
-    disabled={loading}
-    className="w-full bg-primary-600 hover:bg-primary-700 text-white py-4 rounded-xl font-semibold shadow-lg transition disabled:opacity-50"
-  >
-    {loading ? "Updating..." : "Update User"}
-  </button>
-</div>
+          <div className="mt-10">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-primary-600 hover:bg-primary-700 text-white py-4 rounded-xl font-semibold shadow-lg transition disabled:opacity-50"
+            >
+              {loading ? "Updating..." : "Update User"}
+            </button>
+          </div>
 
 
-       
+
         </div>
       </form>
     </>
