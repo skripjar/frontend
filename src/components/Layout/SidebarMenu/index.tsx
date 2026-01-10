@@ -33,21 +33,21 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
     <>
       <div className="sidebar-area bg-white dark:bg-[#0c1427] fixed z-30 top-0 h-screen transition-all rounded-r-md">
         <div className="logo bg-white dark:bg-[#0c1427] border-b border-gray-100 dark:border-[#172036] px-[25px] pt-[19px] pb-[15px] absolute z-[2] right-0 top-0 left-0">
-            <Link
-              href="/dashboard"
-              className="transition-none relative flex items-center outline-none"
-              onClick={toggleActive}
-            >
-              <Image
-                src="/images/logo-icon.svg"
-                alt="logo-icon"
-                width={26}
-                height={26}
-              />
-              <span className="font-bold text-black dark:text-white relative ltr:ml-[8px] rtl:mr-[8px] top-px text-xl">
-                HelloKpi
-              </span>
-            </Link>
+          <Link
+            href="/dashboard"
+            className="transition-none relative flex items-center outline-none"
+            onClick={toggleActive}
+          >
+            <Image
+              src="/images/logo-icon.svg"
+              alt="logo-icon"
+              width={26}
+              height={26}
+            />
+            <span className="font-bold text-black dark:text-white relative ltr:ml-[8px] rtl:mr-[8px] top-px text-xl">
+              HelloKpi
+            </span>
+          </Link>
 
           <button
             type="button"
@@ -68,9 +68,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
               <Link
                 href="/dashboard"
-                className={`accordion-button flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                  pathname === "/dashboard" ? "active" : ""
-                }`}
+                className={`accordion-button flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${pathname === "/dashboard" ? "active" : ""
+                  }`}
                 onClick={(e) => {
                   if (window.innerWidth < 768) toggleActive();
                 }}
@@ -90,9 +89,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('MEMBER') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 20 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 20 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(20)}
                 >
@@ -108,9 +106,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/members/team-members/"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/members/team-members/" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/members/team-members/" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -128,9 +125,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('ROLE') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 2 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 2 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(2)}
                 >
@@ -146,9 +142,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/roles/"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/roles/" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/roles/" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -166,9 +161,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('PERMISSION') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 9 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 9 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(9)}
                 >
@@ -184,9 +178,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/permission/"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/permission/" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/permission/" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -194,13 +187,12 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                           Permission
                         </Link>
                       </li>
-                      
+
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/role-and-permission"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/role-and-permission" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/role-and-permission" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -218,9 +210,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('DEPARTMENT') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 10 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 10 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(10)}
                 >
@@ -236,9 +227,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/department"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/department" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/department" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -256,9 +246,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('ABSENSI') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 19 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 19 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(19)}
                 >
@@ -274,9 +263,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/absensi"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/absensi" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/absensi" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -287,9 +275,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/absensi/list-absensi/"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/absensi/list-absensi/" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/absensi/list-absensi/" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -307,9 +294,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('SPRINT') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 8 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 8 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(8)}
                 >
@@ -325,9 +311,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/sprint"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/sprint" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/sprint" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -338,9 +323,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/standup"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/standup" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/standup" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -358,9 +342,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('KPI') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 7 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 7 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(7)}
                 >
@@ -376,9 +359,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/kpi"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/kpi" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/kpi" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -396,9 +378,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('LAPORAN') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 11 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 11 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(11)}
                 >
@@ -414,9 +395,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/laporan"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/laporan" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/laporan" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -430,13 +410,29 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
               </div>
             )}
 
+            {/* Catatan - Papan Kanban */}
+            <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
+              <Link
+                href="/catatan"
+                className={`accordion-button flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${pathname === "/catatan" ? "active" : ""
+                  }`}
+                onClick={(e) => {
+                  if (window.innerWidth < 768) toggleActive();
+                }}
+              >
+                <i className="material-symbols-outlined transition-all text-amber-500 dark:text-amber-400 ltr:mr-[7px] rtl:ml-[7px] !text-[22px] leading-none relative -top-px">
+                  sticky_note_2
+                </i>
+                <span className="title leading-none">Catatan</span>
+              </Link>
+            </div>
+
             {/* Langganan - Cek permission LANGGANAN */}
             {hasPermission('LANGGANAN') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 17 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 17 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(17)}
                 >
@@ -452,9 +448,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/langganan"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/langganan" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/langganan" ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             if (window.innerWidth < 768) toggleActive();
                           }}
@@ -472,9 +467,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
             {hasPermission('SETTINGS') && (
               <div className="accordion-item rounded-md text-black dark:text-white mb-[5px] whitespace-nowrap">
                 <button
-                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${
-                    openIndex === 21 ? "open" : ""
-                  }`}
+                  className={`accordion-button toggle flex items-center transition-all py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] rounded-md font-medium w-full relative hover:bg-gray-50 text-left dark:hover:bg-[#15203c] ${openIndex === 21 ? "open" : ""
+                    }`}
                   type="button"
                   onClick={() => toggleAccordion(21)}
                 >
@@ -490,9 +484,8 @@ const SidebarMenu: React.FC<SidebarMenuProps> = ({ toggleActive }) => {
                       <li className="sidemenu-item mb-[4px] last:mb-0">
                         <Link
                           href="/settings/"
-                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${
-                            pathname === "/settings/" ? "active" : ""
-                          }`}
+                          className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[38px] ltr:pr-[30px] rtl:pr-[38px] rtl:pl-[30px] hover:text-primary-500 hover:bg-primary-50 w-full text-left dark:hover:bg-[#15203c] ${pathname === "/settings/" ? "active" : ""
+                            }`}
                           onClick={toggleActive}
                         >
                           Account Settings
